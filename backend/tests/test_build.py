@@ -71,8 +71,13 @@ def test_exactly_the_expected_attack_arrows(arrows):
 
 
 def test_all_nine_planted_paths_start_from_their_start_user(graph, arrows):
-    starts = {n.props["name"] for n in graph.nodes.values() if n.props.get("start_kind") == "assume_breach"}
+    starts = {n.props["name"] for n in graph.nodes.values() if n.props.get("lab_start")}
     assert len(starts) == 9
+    assert all(
+        graph.nodes[k].props["start_kind"] == "assume_breach"
+        for k, n in graph.nodes.items()
+        if n.props.get("lab_start")
+    )
     sources = {s for (_, s, _) in arrows}
     assert starts <= sources
 

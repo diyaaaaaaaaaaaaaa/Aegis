@@ -144,7 +144,8 @@ def build(snapshot: dict) -> Graph:
             g.edge("HAS_POLICY", grp["arn"], arn, {"iam"})
     group_arn = {grp["name"]: grp["arn"] for grp in iam["groups"]}
     for u in iam["users"]:
-        start = "assume_breach" if u["tags"].get("aegis:role") == "start" else None
+        # Every non-admin principal is an assume-breach start (decision 2026-11-30);
+        # the lab tag only marks the planted starts for tests.
         g.node(
             "User",
             u["arn"],
@@ -152,7 +153,8 @@ def build(snapshot: dict) -> Graph:
             name=u["name"],
             is_admin=u["arn"] in admins,
             importance=_importance(u["tags"]),
-            start_kind=start,
+            start_kind=None if u["arn"] in admins else "assume_breach",
+            lab_start=u["tags"].get("aegis:role") == "start",
             lab_path=u["tags"].get("aegis:path"),
         )
         for arn in u["attached_policies"]:
@@ -168,6 +170,7 @@ def build(snapshot: dict) -> Graph:
             name=r["name"],
             is_admin=r["arn"] in admins,
             importance=_importance(r["tags"]),
+            start_kind=None if r["arn"] in admins else "assume_breach",
             lab_path=r["tags"].get("aegis:path"),
         )
         for arn in r["attached_policies"]:
@@ -204,7 +207,14 @@ def build(snapshot: dict) -> Graph:
             if str(p.get("IpProtocol")) == "-1"
             for r in p.get("IpRanges", [])
         )
-        g.node("SecurityGroup", sg["id"], {"ec2"}, name=sg["name"], open_all_ports_from=open_all)
+        g.node(
+            "SecurityGroup",
+            sg["id"],
+            {"ec2"},
+            name=sg["name"],
+            vpc_id=sg["vpc_id"],
+            open_all_ports_from=open_all,
+        )
     for i in ec2["instances"]:
         g.node(
             "Instance",
@@ -267,7 +277,34 @@ def build(snapshot: dict) -> Graph:
     _identity_attacks(g, snapshot, stmts, admins, acct, region)
     _outside_attacks(g, snapshot, account_pab)
     _key_links(g, snapshot)
+    _carry_identity_tags(g, snapshot)
     return g
+
+
+def _carry_identity_tags(g: Graph, snap: dict) -> None:
+    """Copy the aegis:logical-id and Name tags onto nodes (used for logical IDs)."""
+    res = snap["resources"]
+    tagged = (
+        [(u["arn"], u["tags"]) for u in res["iam"]["users"]]
+        + [(r["arn"], r["tags"]) for r in res["iam"]["roles"]]
+        + [(p["arn"], p["tags"]) for p in res["iam"]["policies"]]
+        + [(f["arn"], f["tags"]) for f in res["lambda"]["functions"]]
+        + [(i["arn"], i["tags"]) for i in res["ec2"]["instances"]]
+        + [(s["id"], s["tags"]) for s in res["ec2"]["security_groups"]]
+        + [(v["id"], v["tags"]) for v in res["ec2"]["vpcs"]]
+        + [(s["id"], s["tags"]) for s in res["ec2"]["subnets"]]
+        + [(b["arn"], b["tags"]) for b in res["s3"]["buckets"]]
+        + [(p["arn"], p["tags"]) for p in res["ssm"]["parameters"]]
+        + [(t["arn"], t["tags"]) for t in res["cloudtrail"]["trails"]]
+    )
+    for key, tags in tagged:
+        node = g.nodes.get(key)
+        if node is None:
+            continue
+        if tags.get("aegis:logical-id"):
+            node.props["logical_tag"] = tags["aegis:logical-id"]
+        if tags.get("Name"):
+            node.props["name_tag"] = tags["Name"]
 
 
 def _identity_attacks(g: Graph, snap: dict, stmts: dict, admins: set[str], acct: str, region: str) -> None:

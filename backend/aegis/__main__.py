@@ -5,6 +5,9 @@ python -m aegis discover --target emulator [--endpoint http://127.0.0.1:5000]
 python -m aegis pin <run_id> [--reason TEXT]
 python -m aegis unpin <run_id>
 python -m aegis save-fixture <run_id>
+python -m aegis load <run_id> [--ns NAME]
+python -m aegis stats [--ns NAME]
+python -m aegis paths <run_id> [--sort importance|ease] [--limit N]
 """
 
 from __future__ import annotations
@@ -192,6 +195,20 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_paths(args: argparse.Namespace) -> int:
+    from aegis.paths import report
+
+    run_dir = _run_dir(args.run_id)
+    snapshot = json.loads((run_dir / "snapshot.json").read_text(encoding="utf-8"))
+    schema.require_valid(snapshot)
+    rep = report.build_report(snapshot)
+    out = run_dir / "paths.json"
+    out.write_text(json.dumps(rep, indent=2, sort_keys=True), encoding="utf-8")
+    print(report.render(rep, sort=args.sort, limit=args.limit))
+    print(f"report: {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="aegis")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -219,6 +236,11 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--uri", default="bolt://127.0.0.1:7687")
     st.add_argument("--ns", default="aegis")
     st.set_defaults(fn=cmd_stats)
+    pa = sub.add_parser("paths", help="find, score and rank attack paths for a run (writes paths.json)")
+    pa.add_argument("run_id")
+    pa.add_argument("--sort", choices=["importance", "ease"], default="importance")
+    pa.add_argument("--limit", type=int, default=None)
+    pa.set_defaults(fn=cmd_paths)
     args = ap.parse_args(argv)
     return args.fn(args)
 
