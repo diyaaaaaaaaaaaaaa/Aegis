@@ -9,11 +9,20 @@ module "network" {
   allowed_cidr = var.allowed_cidr
 }
 
+module "leaked_key" {
+  source            = "../../modules/leaked_key"
+  name_prefix       = var.name_prefix
+  ssm_parameter_arn = module.secrets.ssm_parameter_arn
+  allowed_cidr      = var.allowed_cidr
+}
+
 module "storage" {
-  source       = "../../modules/storage"
-  name_prefix  = var.name_prefix
-  allowed_cidr = var.allowed_cidr
-  fake_secret  = module.secrets.values["s3_object"]
+  source                   = "../../modules/storage"
+  name_prefix              = var.name_prefix
+  allowed_cidr             = var.allowed_cidr
+  fake_secret              = module.secrets.values["s3_object"]
+  leaked_access_key_id     = module.leaked_key.access_key_id
+  leaked_secret_access_key = module.leaked_key.secret_access_key
 }
 
 module "compute" {

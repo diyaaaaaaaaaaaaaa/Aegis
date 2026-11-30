@@ -7,3 +7,7 @@ output "values" {
 output "ssm_parameter_name" {
   value = aws_ssm_parameter.fake_db_password.name
 }
+
+output "ssm_parameter_arn" {
+  value = aws_ssm_parameter.fake_db_password.arn
+}

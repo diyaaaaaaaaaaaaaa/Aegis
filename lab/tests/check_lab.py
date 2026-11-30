@@ -10,6 +10,7 @@ the credentials are Moto's dummy values.
 
 import argparse
 import json
+import re
 import sys
 
 import boto3
@@ -160,6 +161,57 @@ def check_built():
     bucket = next((b for b in lab_resources()["s3_buckets"] if "-data-" in b), None)
     body = s3.get_object(Bucket=bucket, Key="scripts/deploy.sh")["Body"].read().decode() if bucket else ""
     check("secret: S3 object scripts/deploy.sh", "DB_PASSWORD=" in body)
+
+    # 3b. The one real, low-power key (values are compared, never printed).
+    leaked = f"{PREFIX}-leaked-user"
+    try:
+        ltags = tags_of(iam.list_user_tags(UserName=leaked)["Tags"])
+        keys = iam.list_access_keys(UserName=leaked)["AccessKeyMetadata"]
+        pols = iam.list_user_policies(UserName=leaked)["PolicyNames"]
+        attached = iam.list_attached_user_policies(UserName=leaked)["AttachedPolicies"]
+    except iam.exceptions.NoSuchEntityException:
+        ltags, keys, pols, attached = {}, [], [], []
+    check("leaked user: exists, tagged aegis:role=leaked", ltags.get("aegis:role") == "leaked")
+    check("leaked user: exactly 1 access key", len(keys) == 1, f"{len(keys)} keys")
+    doc = iam.get_user_policy(UserName=leaked, PolicyName=pols[0])["PolicyDocument"] if pols else {}
+    doc = json.loads(doc) if isinstance(doc, str) else doc
+    stmts = doc.get("Statement", [])
+    st0 = stmts[0] if stmts else {}
+    check(
+        "leaked user: only ssm:GetParameter, only from our IP",
+        len(pols) == 1
+        and not attached
+        and len(stmts) == 1
+        and st0.get("Action") in ("ssm:GetParameter", ["ssm:GetParameter"])
+        and "aws:SourceIp" in json.dumps(st0.get("Condition", {})),
+        json.dumps(doc),
+    )
+    planted = dict(re.findall(r'^export (AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)="([^"]+)"', body, re.M))
+    check(
+        "secret: S3 script holds the leaked user's key (both halves)",
+        len(planted) == 2 and bool(keys) and planted.get("AWS_ACCESS_KEY_ID") == keys[0]["AccessKeyId"],
+        "key lines missing or key ID does not match the user's key",  # no values printed
+    )
+    del planted
+
+    # 3c. Importance tags (feed SSVC Mission Prevalence).
+    admin_user_tags = tags_of(iam.list_user_tags(UserName=f"{PREFIX}-admin-user")["Tags"])
+    check("importance: admin user is crown_jewel", admin_user_tags.get("aegis:importance") == "crown_jewel")
+    for role in ("admin-role", "locked-admin-role", "lambda-passable-admin-role", "ec2-privileged-role", "lambda-exec-role"):
+        rtags = tags_of(iam.list_role_tags(RoleName=f"{PREFIX}-{role}")["Tags"])
+        check(f"importance: role {role} is crown_jewel", rtags.get("aegis:importance") == "crown_jewel")
+    ptags = tags_of(
+        ssm.list_tags_for_resource(ResourceType="Parameter", ResourceId=f"/{PREFIX}/app/db_password")["TagList"]
+    )
+    check("importance: db_password parameter is high", ptags.get("aegis:importance") == "high")
+    try:
+        btags = tags_of(s3.get_bucket_tagging(Bucket=bucket)["TagSet"]) if bucket else {}
+    except s3.exceptions.ClientError as exc:
+        if exc.response["Error"]["Code"] != "NoSuchTagSet":
+            raise
+        print("[GAP ] importance: data bucket tags not stored by Moto (known emulator gap, not counted)")
+    else:
+        check("importance: data bucket is crown_jewel", btags.get("aegis:importance") == "crown_jewel")
 
     # 4. Public storage, restricted to our IP.
     pol = json.loads(s3.get_bucket_policy(Bucket=bucket)["Policy"]) if bucket else {}

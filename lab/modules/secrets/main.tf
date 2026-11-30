@@ -28,5 +28,5 @@ resource "aws_ssm_parameter" "fake_db_password" {
   type        = "String"
   value       = random_password.fake["ssm_parameter"].result
 
-  tags = { "aegis:secret" = "ssm_parameter" }
+  tags = { "aegis:secret" = "ssm_parameter", "aegis:importance" = "high" }
 }

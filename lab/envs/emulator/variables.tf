@@ -32,3 +32,15 @@ variable "ami_id" {
   type        = string
   default     = "ami-04681a1dbd79675a5"
 }
+
+variable "state_passphrase" {
+  description = "Encrypts state and plan files. Set only via $env:TF_VAR_state_passphrase in your own window; at least 16 characters; keep it in a password manager."
+  type        = string
+  sensitive   = true
+  nullable    = false
+
+  validation {
+    condition     = length(var.state_passphrase) >= 16
+    error_message = "The state passphrase must be at least 16 characters."
+  }
+}

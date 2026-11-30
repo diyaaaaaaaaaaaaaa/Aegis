@@ -13,3 +13,15 @@ variable "fake_secret" {
   type        = string
   sensitive   = true
 }
+
+variable "leaked_access_key_id" {
+  description = "Access key ID of the low-power leaked user (planted in the script)."
+  type        = string
+  sensitive   = true
+}
+
+variable "leaked_secret_access_key" {
+  description = "Secret half of the leaked user's key (planted in the script)."
+  type        = string
+  sensitive   = true
+}

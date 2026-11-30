@@ -109,7 +109,7 @@ locals {
 # Target of createaccesskey: a user with full admin rights.
 resource "aws_iam_user" "target_admin" {
   name = "${var.name_prefix}-admin-user"
-  tags = { "aegis:path" = "createaccesskey", "aegis:role" = "target" }
+  tags = { "aegis:path" = "createaccesskey", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_user_policy_attachment" "target_admin" {
@@ -128,7 +128,7 @@ resource "aws_iam_role" "assumable_admin" {
       Principal = { AWS = "arn:aws:iam::${local.account_id}:root" }
     }]
   })
-  tags = { "aegis:path" = "sts-assumerole", "aegis:role" = "target" }
+  tags = { "aegis:path" = "sts-assumerole", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_role_policy_attachment" "assumable_admin" {
@@ -148,7 +148,7 @@ resource "aws_iam_role" "locked_admin" {
       Principal = { Service = "ec2.amazonaws.com" }
     }]
   })
-  tags = { "aegis:path" = "updateassumerolepolicy", "aegis:role" = "target" }
+  tags = { "aegis:path" = "updateassumerolepolicy", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_role_policy_attachment" "locked_admin" {
@@ -167,7 +167,7 @@ resource "aws_iam_role" "lambda_passable_admin" {
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
-  tags = { "aegis:path" = "lambda-passrole-invoke", "aegis:role" = "target" }
+  tags = { "aegis:path" = "lambda-passrole-invoke", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_passable_admin" {

@@ -1,7 +1,8 @@
 # Misconfiguration: "publicly reachable storage".
 # The bucket policy grants read to everyone ("*"), but an aws:SourceIp
 # condition limits it to allowed_cidr (our own IP only, by decision).
-# A script containing a FAKE secret is left in the bucket.
+# A script left in the bucket holds a FAKE password and the lab's one REAL
+# key: a low-power, IP-restricted, lab-only key (see modules/leaked_key).
 
 terraform {
   required_providers {
@@ -18,7 +19,7 @@ resource "aws_s3_bucket" "data" {
   bucket        = "${var.name_prefix}-data-${random_id.suffix.hex}"
   force_destroy = true
 
-  tags = { "aegis:misconfig" = "public_storage" }
+  tags = { "aegis:misconfig" = "public_storage", "aegis:importance" = "crown_jewel" }
 }
 
 data "aws_iam_policy_document" "public_read_from_ip" {
@@ -46,15 +47,20 @@ resource "aws_s3_bucket_policy" "data" {
   policy = data.aws_iam_policy_document.public_read_from_ip.json
 }
 
-# Location: FAKE secret inside a script left in storage.
+# Location: secrets inside a script left in storage.
 resource "aws_s3_object" "deploy_script" {
   bucket       = aws_s3_bucket.data.id
   key          = "scripts/deploy.sh"
   content_type = "text/x-shellscript"
   content      = <<-EOT
     #!/bin/sh
-    # Aegis lab: FAKE secret planted for discovery. Not a real credential.
+    # Aegis lab: secrets planted for discovery.
+    # DB_PASSWORD is FAKE. The AWS key is REAL but lab-only: it belongs to a
+    # low-power user that can only read one parameter, only from our own IP,
+    # and it is destroyed with the lab.
     export DB_PASSWORD="${var.fake_secret}"
+    export AWS_ACCESS_KEY_ID="${var.leaked_access_key_id}"
+    export AWS_SECRET_ACCESS_KEY="${var.leaked_secret_access_key}"
     echo "deploying..."
   EOT
 

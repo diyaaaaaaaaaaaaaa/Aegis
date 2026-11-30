@@ -32,7 +32,7 @@ resource "aws_iam_role" "ec2_privileged" {
   name               = "${var.name_prefix}-ec2-privileged-role"
   assume_role_policy = data.aws_iam_policy_document.ec2_trust.json
 
-  tags = { "aegis:path" = "ssm-sendcommand" }
+  tags = { "aegis:path" = "ssm-sendcommand", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_role_policy_attachment" "ec2_admin" {
@@ -89,7 +89,7 @@ resource "aws_iam_role" "lambda_privileged" {
   name               = "${var.name_prefix}-lambda-exec-role"
   assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
 
-  tags = { "aegis:path" = "lambda-editexistingfunction" }
+  tags = { "aegis:path" = "lambda-editexistingfunction", "aegis:importance" = "crown_jewel" }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_admin" {
