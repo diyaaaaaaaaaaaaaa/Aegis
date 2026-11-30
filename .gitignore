@@ -1,0 +1,18 @@
+# Local-only project files (not published)
+docs/DECISIONS.md
+aegis-tools.winget.json
+
+# Python virtual environments
+.venv/
+lab/.venv/
+
+# OpenTofu (keep .terraform.lock.hcl committed)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.local.tfvars
+
+# Build outputs (e.g. Lambda zip)
+**/.build/
