@@ -1,0 +1,20 @@
+[project]
+name = "aegis"
+version = "0.1.0"
+description = "Aegis: safety-constrained red-blue security for AWS (college prototype)"
+license = "MIT"
+requires-python = ">=3.14"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "live: needs the Moto emulator running with the lab applied (skipped otherwise)",
+]

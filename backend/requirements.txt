@@ -1,0 +1,16 @@
+boto3==1.44.3
+botocore==1.44.3
+colorama==0.4.6
+iniconfig==2.3.1
+jmespath==1.1.0
+neo4j==6.4.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+python-dateutil==2.9.0.post0
+pytz==2026.6
+ruff==0.17.5
+s3transfer==0.19.3
+six==1.17.0
+urllib3==2.8.0

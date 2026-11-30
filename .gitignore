@@ -5,6 +5,17 @@ aegis-tools.winget.json
 # Python virtual environments
 .venv/
 lab/.venv/
+backend/.venv/
+
+# Aegis backend: snapshots (may describe real accounts) and local keys
+backend/runs/
+backend/.local/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
 
 # OpenTofu (keep .terraform.lock.hcl committed)
 **/.terraform/

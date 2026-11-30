@@ -1,0 +1,1146 @@
+{
+  "account_id": "123456789012",
+  "fingerprint_key_id": "58c2cd9036e5ea42",
+  "finished_at": "2026-11-30T06:33:31Z",
+  "region": "ap-south-1",
+  "resources": {
+    "cloudtrail": {
+      "trails": [
+        {
+          "arn": "arn:aws:cloudtrail:ap-south-1:123456789012:trail/aegis-lab-trail",
+          "event_selectors": {
+            "AdvancedEventSelectors": [],
+            "EventSelectors": []
+          },
+          "home_region": "ap-south-1",
+          "log_validation": false,
+          "logging": true,
+          "multi_region": false,
+          "name": "aegis-lab-trail",
+          "s3_bucket": "aegis-lab-trail-logs-47a90193",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:misconfig": "weak_logging"
+          }
+        }
+      ]
+    },
+    "ec2": {
+      "instances": [
+        {
+          "arn": "arn:aws:ec2:ap-south-1:123456789012:instance/i-fdc94deb371f3c044",
+          "has_public_ip": true,
+          "id": "i-fdc94deb371f3c044",
+          "instance_profile_arn": "arn:aws:iam::123456789012:instance-profile/aegis-lab-ec2-privileged-profile",
+          "secrets": [
+            {
+              "fingerprint": "hmac-sha256:e7cec24c7ec2748f8390df576eed2f39",
+              "kind": "token",
+              "location": "ec2_user_data",
+              "name": "API_TOKEN"
+            }
+          ],
+          "security_group_ids": [
+            "sg-c7b8c20da23215b07"
+          ],
+          "state": "running",
+          "subnet_id": "subnet-1c827e862df93abcf",
+          "tags": {
+            "Name": "aegis-lab-app",
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "ssm-sendcommand",
+            "aegis:secret": "ec2_user_data"
+          },
+          "user_data_present": true,
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        }
+      ],
+      "internet_gateways": [
+        {
+          "id": "igw-6ce5820970c00e8ed",
+          "vpc_ids": [
+            "vpc-1f0f4680529e6a7d1"
+          ]
+        }
+      ],
+      "network_acls": [
+        {
+          "entries": [
+            {
+              "action": "allow",
+              "cidr": "0.0.0.0/0",
+              "egress": true,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 100
+            },
+            {
+              "action": "deny",
+              "cidr": "0.0.0.0/0",
+              "egress": true,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 32767
+            },
+            {
+              "action": "allow",
+              "cidr": "0.0.0.0/0",
+              "egress": false,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 100
+            },
+            {
+              "action": "deny",
+              "cidr": "0.0.0.0/0",
+              "egress": false,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 32767
+            }
+          ],
+          "id": "acl-ffd81a5c0928f5b90",
+          "is_default": true,
+          "subnet_ids": [
+            "subnet-2655913cf44f99fa7",
+            "subnet-623a991c3215e599c",
+            "subnet-f36d4c779a742ad0b"
+          ],
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        },
+        {
+          "entries": [
+            {
+              "action": "allow",
+              "cidr": "0.0.0.0/0",
+              "egress": true,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 100
+            },
+            {
+              "action": "deny",
+              "cidr": "0.0.0.0/0",
+              "egress": true,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 32767
+            },
+            {
+              "action": "allow",
+              "cidr": "0.0.0.0/0",
+              "egress": false,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 100
+            },
+            {
+              "action": "deny",
+              "cidr": "0.0.0.0/0",
+              "egress": false,
+              "port_from": null,
+              "port_to": null,
+              "protocol": "-1",
+              "rule_number": 32767
+            }
+          ],
+          "id": "acl-d179d3f7e0c53f7cf",
+          "is_default": true,
+          "subnet_ids": [
+            "subnet-1c827e862df93abcf"
+          ],
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        }
+      ],
+      "network_interfaces": [
+        {
+          "group_ids": [
+            "sg-c7b8c20da23215b07"
+          ],
+          "has_public_ip": true,
+          "id": "eni-effbf33cbe25350d6",
+          "instance_id": "i-fdc94deb371f3c044",
+          "subnet_id": "subnet-1c827e862df93abcf",
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        }
+      ],
+      "route_tables": [
+        {
+          "id": "rtb-9a321b4e23b1e8ee5",
+          "main": true,
+          "routes": [
+            {
+              "destination": "172.31.0.0/16",
+              "gateway_id": "local",
+              "state": "active"
+            }
+          ],
+          "subnet_ids": [],
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        },
+        {
+          "id": "rtb-1d36901738b74b54e",
+          "main": true,
+          "routes": [
+            {
+              "destination": "10.20.0.0/16",
+              "gateway_id": "local",
+              "state": "active"
+            }
+          ],
+          "subnet_ids": [],
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        },
+        {
+          "id": "rtb-e0b0740f942fa89de",
+          "main": false,
+          "routes": [
+            {
+              "destination": "10.20.0.0/16",
+              "gateway_id": "local",
+              "state": "active"
+            },
+            {
+              "destination": "0.0.0.0/0",
+              "gateway_id": "igw-6ce5820970c00e8ed",
+              "state": "active"
+            }
+          ],
+          "subnet_ids": [
+            "subnet-1c827e862df93abcf"
+          ],
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        }
+      ],
+      "security_groups": [
+        {
+          "egress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ],
+              "Ipv6Ranges": [],
+              "PrefixListIds": [],
+              "UserIdGroupPairs": []
+            }
+          ],
+          "id": "sg-ef1acec8e46011394",
+          "ingress": [],
+          "name": "default",
+          "tags": {},
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        },
+        {
+          "egress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0"
+                }
+              ],
+              "Ipv6Ranges": [],
+              "PrefixListIds": [],
+              "UserIdGroupPairs": []
+            }
+          ],
+          "id": "sg-62e731c254d080143",
+          "ingress": [],
+          "name": "default",
+          "tags": {},
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        },
+        {
+          "egress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "0.0.0.0/0",
+                  "Description": "All outbound"
+                }
+              ],
+              "Ipv6Ranges": [],
+              "PrefixListIds": [],
+              "UserIdGroupPairs": []
+            }
+          ],
+          "id": "sg-c7b8c20da23215b07",
+          "ingress": [
+            {
+              "IpProtocol": "-1",
+              "IpRanges": [
+                {
+                  "CidrIp": "203.0.113.10/32",
+                  "Description": "All ports and protocols from our IP"
+                }
+              ],
+              "Ipv6Ranges": [],
+              "PrefixListIds": [],
+              "UserIdGroupPairs": []
+            }
+          ],
+          "name": "aegis-lab-wide-open-sg",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:misconfig": "open_network"
+          },
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        }
+      ],
+      "subnets": [
+        {
+          "cidr": "172.31.0.0/20",
+          "id": "subnet-2655913cf44f99fa7",
+          "map_public_ip_on_launch": true,
+          "tags": {},
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        },
+        {
+          "cidr": "10.20.1.0/24",
+          "id": "subnet-1c827e862df93abcf",
+          "map_public_ip_on_launch": false,
+          "tags": {
+            "Name": "aegis-lab-subnet",
+            "aegis:env": "emulator",
+            "aegis:lab": "true"
+          },
+          "vpc_id": "vpc-1f0f4680529e6a7d1"
+        },
+        {
+          "cidr": "172.31.16.0/20",
+          "id": "subnet-623a991c3215e599c",
+          "map_public_ip_on_launch": true,
+          "tags": {},
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        },
+        {
+          "cidr": "172.31.32.0/20",
+          "id": "subnet-f36d4c779a742ad0b",
+          "map_public_ip_on_launch": true,
+          "tags": {},
+          "vpc_id": "vpc-66a746c9b19cc34a2"
+        }
+      ],
+      "vpcs": [
+        {
+          "cidr": "172.31.0.0/16",
+          "id": "vpc-66a746c9b19cc34a2",
+          "tags": {}
+        },
+        {
+          "cidr": "10.20.0.0/16",
+          "id": "vpc-1f0f4680529e6a7d1",
+          "tags": {
+            "Name": "aegis-lab-vpc",
+            "aegis:env": "emulator",
+            "aegis:lab": "true"
+          }
+        }
+      ]
+    },
+    "iam": {
+      "groups": [],
+      "instance_profiles": [
+        {
+          "arn": "arn:aws:iam::123456789012:instance-profile/aegis-lab-ec2-privileged-profile",
+          "name": "aegis-lab-ec2-privileged-profile",
+          "roles": [
+            "arn:aws:iam::123456789012:role/aegis-lab-ec2-privileged-role"
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+          "aws_managed": true,
+          "default_version_id": "v1",
+          "document": {
+            "Statement": [
+              {
+                "Action": "*",
+                "Effect": "Allow",
+                "Resource": "*"
+              }
+            ],
+            "Version": "2012-10-17"
+          },
+          "name": "AdministratorAccess",
+          "tags": {}
+        },
+        {
+          "arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+          "aws_managed": true,
+          "default_version_id": "v2",
+          "document": {
+            "Statement": [
+              {
+                "Action": [
+                  "ssm:DescribeAssociation",
+                  "ssm:GetDeployablePatchSnapshotForInstance",
+                  "ssm:GetDocument",
+                  "ssm:DescribeDocument",
+                  "ssm:GetManifest",
+                  "ssm:GetParameter",
+                  "ssm:GetParameters",
+                  "ssm:ListAssociations",
+                  "ssm:ListInstanceAssociations",
+                  "ssm:PutInventory",
+                  "ssm:PutComplianceItems",
+                  "ssm:PutConfigurePackageResult",
+                  "ssm:UpdateAssociationStatus",
+                  "ssm:UpdateInstanceAssociationStatus",
+                  "ssm:UpdateInstanceInformation"
+                ],
+                "Effect": "Allow",
+                "Resource": "*"
+              },
+              {
+                "Action": [
+                  "ssmmessages:CreateControlChannel",
+                  "ssmmessages:CreateDataChannel",
+                  "ssmmessages:OpenControlChannel",
+                  "ssmmessages:OpenDataChannel"
+                ],
+                "Effect": "Allow",
+                "Resource": "*"
+              },
+              {
+                "Action": [
+                  "ec2messages:AcknowledgeMessage",
+                  "ec2messages:DeleteMessage",
+                  "ec2messages:FailMessage",
+                  "ec2messages:GetEndpoint",
+                  "ec2messages:GetMessages",
+                  "ec2messages:SendReply"
+                ],
+                "Effect": "Allow",
+                "Resource": "*"
+              }
+            ],
+            "Version": "2012-10-17"
+          },
+          "name": "AmazonSSMManagedInstanceCore",
+          "tags": {}
+        },
+        {
+          "arn": "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy",
+          "aws_managed": false,
+          "default_version_id": "v1",
+          "document": {
+            "Statement": [
+              {
+                "Action": "iam:CreatePolicyVersion",
+                "Effect": "Allow",
+                "Resource": "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy"
+              }
+            ],
+            "Version": "2012-10-17"
+          },
+          "name": "aegis-lab-createnewpolicyversion-policy",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "createnewpolicyversion"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "arn": "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess"
+          ],
+          "inline_policies": [],
+          "name": "aegis-lab-locked-admin-role",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "updateassumerolepolicy",
+            "aegis:role": "target"
+          },
+          "trust_policy": {
+            "Statement": [
+              {
+                "Action": "sts:AssumeRole",
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "ec2.amazonaws.com"
+                }
+              }
+            ],
+            "Version": "2012-10-17"
+          }
+        },
+        {
+          "arn": "arn:aws:iam::123456789012:role/aegis-lab-lambda-passable-admin-role",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess"
+          ],
+          "inline_policies": [],
+          "name": "aegis-lab-lambda-passable-admin-role",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "lambda-passrole-invoke",
+            "aegis:role": "target"
+          },
+          "trust_policy": {
+            "Statement": [
+              {
+                "Action": "sts:AssumeRole",
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "lambda.amazonaws.com"
+                }
+              }
+            ],
+            "Version": "2012-10-17"
+          }
+        },
+        {
+          "arn": "arn:aws:iam::123456789012:role/aegis-lab-lambda-exec-role",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess"
+          ],
+          "inline_policies": [],
+          "name": "aegis-lab-lambda-exec-role",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "lambda-editexistingfunction"
+          },
+          "trust_policy": {
+            "Statement": [
+              {
+                "Action": "sts:AssumeRole",
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "lambda.amazonaws.com"
+                }
+              }
+            ],
+            "Version": "2012-10-17"
+          }
+        },
+        {
+          "arn": "arn:aws:iam::123456789012:role/aegis-lab-ec2-privileged-role",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess",
+            "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+          ],
+          "inline_policies": [],
+          "name": "aegis-lab-ec2-privileged-role",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "ssm-sendcommand"
+          },
+          "trust_policy": {
+            "Statement": [
+              {
+                "Action": "sts:AssumeRole",
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "ec2.amazonaws.com"
+                }
+              }
+            ],
+            "Version": "2012-10-17"
+          }
+        },
+        {
+          "arn": "arn:aws:iam::123456789012:role/aegis-lab-admin-role",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess"
+          ],
+          "inline_policies": [],
+          "name": "aegis-lab-admin-role",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "sts-assumerole",
+            "aegis:role": "target"
+          },
+          "trust_policy": {
+            "Statement": [
+              {
+                "Action": "sts:AssumeRole",
+                "Effect": "Allow",
+                "Principal": {
+                  "AWS": "arn:aws:iam::123456789012:root"
+                }
+              }
+            ],
+            "Version": "2012-10-17"
+          }
+        }
+      ],
+      "users": [
+        {
+          "access_keys": [
+            {
+              "fingerprint": "hmac-sha256:62d679c558b903a298fae6776ba266b4",
+              "status": "Active"
+            }
+          ],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-leaked-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "ssm:GetParameter",
+                    "Condition": {
+                      "IpAddress": {
+                        "aws:SourceIp": "203.0.113.10/32"
+                      }
+                    },
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-leaked-user-policy"
+            }
+          ],
+          "name": "aegis-lab-leaked-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:role": "leaked"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-admin-user",
+          "attached_policies": [
+            "arn:aws:iam::aws:policy/AdministratorAccess"
+          ],
+          "groups": [],
+          "inline_policies": [],
+          "name": "aegis-lab-admin-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "crown_jewel",
+            "aegis:lab": "true",
+            "aegis:path": "createaccesskey",
+            "aegis:role": "target"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-createaccesskey-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "iam:CreateAccessKey",
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:user/aegis-lab-admin-user"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-createaccesskey-policy"
+            }
+          ],
+          "name": "aegis-lab-createaccesskey-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "createaccesskey",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "iam:PutUserPolicy",
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-putuserpolicy-policy"
+            }
+          ],
+          "name": "aegis-lab-putuserpolicy-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "putuserpolicy",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-lambda-passrole-invoke-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "iam:PassRole",
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:role/aegis-lab-lambda-passable-admin-role"
+                  },
+                  {
+                    "Action": [
+                      "lambda:CreateFunction",
+                      "lambda:InvokeFunction"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "*"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-lambda-passrole-invoke-policy"
+            }
+          ],
+          "name": "aegis-lab-lambda-passrole-invoke-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "lambda-passrole-invoke",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-ssm-sendcommand-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "ssm:SendCommand",
+                    "Effect": "Allow",
+                    "Resource": [
+                      "arn:aws:ec2:ap-south-1::instance/i-fdc94deb371f3c044",
+                      "arn:aws:ssm:ap-south-1::document/AWS-RunShellScript"
+                    ]
+                  },
+                  {
+                    "Action": "ssm:GetCommandInvocation",
+                    "Effect": "Allow",
+                    "Resource": "*"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-ssm-sendcommand-policy"
+            }
+          ],
+          "name": "aegis-lab-ssm-sendcommand-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "ssm-sendcommand",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-lambda-editexistingfunction-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": [
+                      "lambda:UpdateFunctionCode",
+                      "lambda:InvokeFunction",
+                      "lambda:GetFunction"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-lambda-editexistingfunction-policy"
+            }
+          ],
+          "name": "aegis-lab-lambda-editexistingfunction-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "lambda-editexistingfunction",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-sts-assumerole-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "sts:AssumeRole",
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:role/aegis-lab-admin-role"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-sts-assumerole-policy"
+            }
+          ],
+          "name": "aegis-lab-sts-assumerole-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "sts-assumerole",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": [
+                      "iam:UpdateAssumeRolePolicy",
+                      "sts:AssumeRole"
+                    ],
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-updateassumerolepolicy-policy"
+            }
+          ],
+          "name": "aegis-lab-updateassumerolepolicy-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "updateassumerolepolicy",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user",
+          "attached_policies": [],
+          "groups": [],
+          "inline_policies": [
+            {
+              "document": {
+                "Statement": [
+                  {
+                    "Action": "iam:AttachUserPolicy",
+                    "Effect": "Allow",
+                    "Resource": "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user"
+                  }
+                ],
+                "Version": "2012-10-17"
+              },
+              "name": "aegis-lab-attachuserpolicy-policy"
+            }
+          ],
+          "name": "aegis-lab-attachuserpolicy-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "attachuserpolicy",
+            "aegis:role": "start"
+          }
+        },
+        {
+          "access_keys": [],
+          "arn": "arn:aws:iam::123456789012:user/aegis-lab-createnewpolicyversion-user",
+          "attached_policies": [
+            "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy"
+          ],
+          "groups": [],
+          "inline_policies": [],
+          "name": "aegis-lab-createnewpolicyversion-user",
+          "path": "/",
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "createnewpolicyversion",
+            "aegis:role": "start"
+          }
+        }
+      ]
+    },
+    "lambda": {
+      "functions": [
+        {
+          "arn": "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn",
+          "env_var_names": [
+            "DB_PASSWORD"
+          ],
+          "name": "aegis-lab-app-fn",
+          "role": "arn:aws:iam::123456789012:role/aegis-lab-lambda-exec-role",
+          "runtime": "python3.13",
+          "secrets": [
+            {
+              "fingerprint": "hmac-sha256:15e7a3d83f276f6428bf27674815c62b",
+              "kind": "password",
+              "location": "lambda_env",
+              "name": "DB_PASSWORD"
+            }
+          ],
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:lab": "true",
+            "aegis:path": "lambda-editexistingfunction",
+            "aegis:secret": "lambda_env"
+          }
+        }
+      ]
+    },
+    "s3": {
+      "account_public_access_block": {
+        "value": null
+      },
+      "buckets": [
+        {
+          "acl_grants": [
+            {
+              "grantee": "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a",
+              "grantee_type": "CanonicalUser",
+              "permission": "FULL_CONTROL"
+            }
+          ],
+          "arn": "arn:aws:s3:::aegis-lab-data-9e1115a0",
+          "name": "aegis-lab-data-9e1115a0",
+          "objects": [
+            {
+              "key": "scripts/deploy.sh",
+              "scanned": true,
+              "secrets": [
+                {
+                  "fingerprint": "hmac-sha256:62d679c558b903a298fae6776ba266b4",
+                  "kind": "aws_access_key_id",
+                  "location": "s3_object",
+                  "name": "AWS_ACCESS_KEY_ID"
+                },
+                {
+                  "fingerprint": "hmac-sha256:fb93d12b6edcdcd28ca0eca1f8c5a1e7",
+                  "kind": "aws_secret_access_key",
+                  "location": "s3_object",
+                  "name": "AWS_SECRET_ACCESS_KEY"
+                },
+                {
+                  "fingerprint": "hmac-sha256:1423a104fa88e059df2fe00b3b04e629",
+                  "kind": "password",
+                  "location": "s3_object",
+                  "name": "DB_PASSWORD"
+                }
+              ],
+              "size": 430,
+              "skip_reason": null
+            }
+          ],
+          "objects_truncated": false,
+          "ownership": null,
+          "policy": {
+            "Statement": [
+              {
+                "Action": [
+                  "s3:ListBucket",
+                  "s3:GetObject"
+                ],
+                "Condition": {
+                  "IpAddress": {
+                    "aws:SourceIp": "203.0.113.10/32"
+                  }
+                },
+                "Effect": "Allow",
+                "Principal": "*",
+                "Resource": [
+                  "arn:aws:s3:::aegis-lab-data-9e1115a0/*",
+                  "arn:aws:s3:::aegis-lab-data-9e1115a0"
+                ],
+                "Sid": "PublicReadRestrictedToOurIp"
+              }
+            ],
+            "Version": "2012-10-17"
+          },
+          "public_access_block": {
+            "value": null
+          },
+          "tags": {}
+        },
+        {
+          "acl_grants": [
+            {
+              "grantee": "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a",
+              "grantee_type": "CanonicalUser",
+              "permission": "FULL_CONTROL"
+            }
+          ],
+          "arn": "arn:aws:s3:::aegis-lab-trail-logs-47a90193",
+          "name": "aegis-lab-trail-logs-47a90193",
+          "objects": [],
+          "objects_truncated": false,
+          "ownership": null,
+          "policy": {
+            "Statement": [
+              {
+                "Action": "s3:GetBucketAcl",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-south-1:123456789012:trail/aegis-lab-trail"
+                  }
+                },
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "cloudtrail.amazonaws.com"
+                },
+                "Resource": "arn:aws:s3:::aegis-lab-trail-logs-47a90193",
+                "Sid": "CloudTrailAclCheck"
+              },
+              {
+                "Action": "s3:PutObject",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-south-1:123456789012:trail/aegis-lab-trail",
+                    "s3:x-amz-acl": "bucket-owner-full-control"
+                  }
+                },
+                "Effect": "Allow",
+                "Principal": {
+                  "Service": "cloudtrail.amazonaws.com"
+                },
+                "Resource": "arn:aws:s3:::aegis-lab-trail-logs-47a90193/AWSLogs/123456789012/*",
+                "Sid": "CloudTrailWrite"
+              }
+            ],
+            "Version": "2012-10-17"
+          },
+          "public_access_block": {
+            "value": null
+          },
+          "tags": {}
+        }
+      ]
+    },
+    "ssm": {
+      "parameters": [
+        {
+          "arn": "arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password",
+          "name": "/aegis-lab/app/db_password",
+          "secrets": [
+            {
+              "fingerprint": "hmac-sha256:b890f15fb50bdf69e8c696b17bb9b034",
+              "kind": "password",
+              "location": "ssm_parameter",
+              "name": "/aegis-lab/app/db_password"
+            }
+          ],
+          "tags": {
+            "aegis:env": "emulator",
+            "aegis:importance": "high",
+            "aegis:lab": "true",
+            "aegis:secret": "ssm_parameter"
+          },
+          "type": "String"
+        }
+      ]
+    }
+  },
+  "run_id": "20261130T063328Z",
+  "schema_version": 1,
+  "services": {
+    "cloudtrail": {
+      "complete": true,
+      "error": null
+    },
+    "ec2": {
+      "complete": true,
+      "error": null
+    },
+    "iam": {
+      "complete": true,
+      "error": null
+    },
+    "lambda": {
+      "complete": true,
+      "error": null
+    },
+    "s3": {
+      "complete": true,
+      "error": null
+    },
+    "ssm": {
+      "complete": true,
+      "error": null
+    },
+    "sts": {
+      "complete": true,
+      "error": null
+    }
+  },
+  "started_at": "2026-11-30T06:33:28Z",
+  "status": "complete",
+  "target": "emulator"
+}
