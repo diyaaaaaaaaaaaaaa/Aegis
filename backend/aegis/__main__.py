@@ -121,6 +121,77 @@ def cmd_save_fixture(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_load(args: argparse.Namespace) -> int:
+    from aegis.graph import load as graph_load
+    from aegis.graph.build import build
+
+    snapshot = json.loads((_run_dir(args.run_id) / "snapshot.json").read_text(encoding="utf-8"))
+    schema.require_valid(snapshot)
+    try:
+        driver = graph_load.connect(args.uri)
+    except graph_load.LoadError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    try:
+        plan = graph_load.load(driver, build(snapshot), snapshot, ns=args.ns)
+    except graph_load.LoadError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    finally:
+        driver.close()
+    print(f"loaded run {plan.run_id} into namespace '{args.ns}': status {plan.status}")
+    print(f"  nodes: {len(plan.upsert_nodes)} current, {len(plan.close_nodes)} closed")
+    print(f"  arrows: {len(plan.upsert_edges)} current, {len(plan.close_edges)} closed")
+    if plan.kept_incomplete:
+        print(f"  kept (service incomplete, not closed): {len(plan.kept_incomplete)}")
+    if plan.key_changed:
+        print(f"  fingerprint key changed: {len(plan.kept_key_changed)} secret items kept open")
+    return 0
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    from aegis.graph import load as graph_load
+
+    try:
+        driver = graph_load.connect(args.uri)
+    except graph_load.LoadError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    with driver, driver.session() as s:
+        meta = s.run("MATCH (m:AegisMeta {ns: $ns}) RETURN m", ns=args.ns).single()
+        if not meta:
+            print(f"namespace '{args.ns}' is empty")
+            return 0
+        m = meta["m"]
+        print(f"namespace '{args.ns}': last run {m['last_run_id']} ({m['last_status']})")
+        for r in s.run(
+            "MATCH (n:Aegis {ns: $ns}) RETURN n.label AS label, "
+            "sum(CASE WHEN n.current THEN 1 ELSE 0 END) AS cur, "
+            "sum(CASE WHEN n.current THEN 0 ELSE 1 END) AS closed ORDER BY label",
+            ns=args.ns,
+        ):
+            print(f"  {r['label']:<16} current {r['cur']:>3}   closed {r['closed']:>3}")
+        print("attack arrows (current):")
+        for r in s.run(
+            "MATCH (:Aegis {ns: $ns})-[e {attack: true, current: true}]->(:Aegis {ns: $ns}) "
+            "RETURN type(e) AS t, count(e) AS n ORDER BY t",
+            ns=args.ns,
+        ):
+            print(f"  {r['t']:<28} {r['n']}")
+        starts = s.run(
+            "MATCH (s:Aegis {ns: $ns, current: true}) WHERE s.start_kind IS NOT NULL "
+            "OPTIONAL MATCH (s)-[e {attack: true, current: true}]->() "
+            "RETURN s.start_kind AS kind, count(DISTINCT s) AS starts, "
+            "count(DISTINCT CASE WHEN e IS NOT NULL THEN s END) AS with_arrows",
+            ns=args.ns,
+        ).data()
+        for r in starts:
+            print(
+                f"start points ({r['kind']}): {r['starts']}, with outgoing attack arrows: {r['with_arrows']}"
+            )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="aegis")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -139,6 +210,15 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("save-fixture", help="copy an emulator run into the test fixtures")
     f.add_argument("run_id")
     f.set_defaults(fn=cmd_save_fixture)
+    ld = sub.add_parser("load", help="load a run into the local Neo4j graph (keeps history)")
+    ld.add_argument("run_id")
+    ld.add_argument("--uri", default="bolt://127.0.0.1:7687")
+    ld.add_argument("--ns", default="aegis", help="graph namespace (tests use their own)")
+    ld.set_defaults(fn=cmd_load)
+    st = sub.add_parser("stats", help="counts from the local Neo4j graph")
+    st.add_argument("--uri", default="bolt://127.0.0.1:7687")
+    st.add_argument("--ns", default="aegis")
+    st.set_defaults(fn=cmd_stats)
     args = ap.parse_args(argv)
     return args.fn(args)
 
