@@ -17,7 +17,7 @@ terraform {
 
 resource "aws_iam_user" "leaked" {
   name = "${var.name_prefix}-leaked-user"
-  tags = { "aegis:role" = "leaked" }
+  tags = { "aegis:role" = "leaked", "aegis:logical-id" = "leaked_key/user" }
 }
 
 resource "aws_iam_user_policy" "leaked" {

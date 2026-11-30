@@ -32,7 +32,7 @@ resource "aws_iam_role" "ec2_privileged" {
   name               = "${var.name_prefix}-ec2-privileged-role"
   assume_role_policy = data.aws_iam_policy_document.ec2_trust.json
 
-  tags = { "aegis:path" = "ssm-sendcommand", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "ssm-sendcommand", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "compute/ec2_privileged_role" }
 }
 
 resource "aws_iam_role_policy_attachment" "ec2_admin" {
@@ -48,6 +48,8 @@ resource "aws_iam_role_policy_attachment" "ec2_ssm_core" {
 resource "aws_iam_instance_profile" "ec2_privileged" {
   name = "${var.name_prefix}-ec2-privileged-profile"
   role = aws_iam_role.ec2_privileged.name
+
+  tags = { "aegis:logical-id" = "compute/ec2_privileged_profile" }
 }
 
 resource "aws_instance" "app" {
@@ -67,9 +69,10 @@ resource "aws_instance" "app" {
   EOT
 
   tags = {
-    Name           = "${var.name_prefix}-app"
-    "aegis:path"   = "ssm-sendcommand"
-    "aegis:secret" = "ec2_user_data"
+    "aegis:logical-id" = "compute/app_instance"
+    Name               = "${var.name_prefix}-app"
+    "aegis:path"       = "ssm-sendcommand"
+    "aegis:secret"     = "ec2_user_data"
   }
 }
 
@@ -89,7 +92,7 @@ resource "aws_iam_role" "lambda_privileged" {
   name               = "${var.name_prefix}-lambda-exec-role"
   assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
 
-  tags = { "aegis:path" = "lambda-editexistingfunction", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "lambda-editexistingfunction", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "compute/lambda_exec_role" }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_admin" {
@@ -119,7 +122,8 @@ resource "aws_lambda_function" "app" {
   }
 
   tags = {
-    "aegis:path"   = "lambda-editexistingfunction"
-    "aegis:secret" = "lambda_env"
+    "aegis:logical-id" = "compute/app_function"
+    "aegis:path"       = "lambda-editexistingfunction"
+    "aegis:secret"     = "lambda_env"
   }
 }

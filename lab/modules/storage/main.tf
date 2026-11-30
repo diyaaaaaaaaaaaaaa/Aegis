@@ -19,7 +19,7 @@ resource "aws_s3_bucket" "data" {
   bucket        = "${var.name_prefix}-data-${random_id.suffix.hex}"
   force_destroy = true
 
-  tags = { "aegis:misconfig" = "public_storage", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:misconfig" = "public_storage", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "storage/data_bucket" }
 }
 
 data "aws_iam_policy_document" "public_read_from_ip" {

@@ -113,7 +113,7 @@ locals {
 # Target of createaccesskey: a user with full admin rights.
 resource "aws_iam_user" "target_admin" {
   name = "${var.name_prefix}-admin-user"
-  tags = { "aegis:path" = "createaccesskey", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "createaccesskey", "aegis:role" = "target", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "iam_paths/target_admin_user" }
 }
 
 resource "aws_iam_user_policy_attachment" "target_admin" {
@@ -132,7 +132,7 @@ resource "aws_iam_role" "assumable_admin" {
       Principal = { AWS = "arn:aws:iam::${local.account_id}:root" }
     }]
   })
-  tags = { "aegis:path" = "sts-assumerole", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "sts-assumerole", "aegis:role" = "target", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "iam_paths/admin_role" }
 }
 
 resource "aws_iam_role_policy_attachment" "assumable_admin" {
@@ -152,7 +152,7 @@ resource "aws_iam_role" "locked_admin" {
       Principal = { Service = "ec2.amazonaws.com" }
     }]
   })
-  tags = { "aegis:path" = "updateassumerolepolicy", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "updateassumerolepolicy", "aegis:role" = "target", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "iam_paths/locked_admin_role" }
 }
 
 resource "aws_iam_role_policy_attachment" "locked_admin" {
@@ -171,7 +171,7 @@ resource "aws_iam_role" "lambda_passable_admin" {
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
-  tags = { "aegis:path" = "lambda-passrole-invoke", "aegis:role" = "target", "aegis:importance" = "crown_jewel" }
+  tags = { "aegis:path" = "lambda-passrole-invoke", "aegis:role" = "target", "aegis:importance" = "crown_jewel", "aegis:logical-id" = "iam_paths/lambda_passable_admin_role" }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_passable_admin" {
@@ -185,7 +185,7 @@ resource "aws_iam_user" "start" {
   for_each = local.user_name
 
   name = each.value
-  tags = { "aegis:path" = each.key, "aegis:role" = "start" }
+  tags = { "aegis:path" = each.key, "aegis:role" = "start", "aegis:logical-id" = "iam_paths/start/${each.key}" }
 }
 
 resource "aws_iam_user_policy" "start" {
@@ -204,7 +204,7 @@ resource "aws_iam_policy" "cnpv" {
     Version   = "2012-10-17"
     Statement = [{ Effect = "Allow", Action = "iam:CreatePolicyVersion", Resource = local.cnpv_policy_arn }]
   })
-  tags = { "aegis:path" = "createnewpolicyversion" }
+  tags = { "aegis:path" = "createnewpolicyversion", "aegis:logical-id" = "iam_paths/cnpv_policy" }
 }
 
 resource "aws_iam_user_policy_attachment" "cnpv" {

@@ -13,7 +13,7 @@ resource "aws_vpc" "lab" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = { Name = "${var.name_prefix}-vpc" }
+  tags = { Name = "${var.name_prefix}-vpc", "aegis:logical-id" = "network/vpc" }
 }
 
 resource "aws_subnet" "public" {
@@ -21,13 +21,13 @@ resource "aws_subnet" "public" {
   cidr_block              = var.subnet_cidr
   map_public_ip_on_launch = false
 
-  tags = { Name = "${var.name_prefix}-subnet" }
+  tags = { Name = "${var.name_prefix}-subnet", "aegis:logical-id" = "network/subnet" }
 }
 
 resource "aws_internet_gateway" "lab" {
   vpc_id = aws_vpc.lab.id
 
-  tags = { Name = "${var.name_prefix}-igw" }
+  tags = { Name = "${var.name_prefix}-igw", "aegis:logical-id" = "network/internet_gateway" }
 }
 
 resource "aws_route_table" "public" {
@@ -38,7 +38,7 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.lab.id
   }
 
-  tags = { Name = "${var.name_prefix}-rt" }
+  tags = { Name = "${var.name_prefix}-rt", "aegis:logical-id" = "network/route_table" }
 }
 
 resource "aws_route_table_association" "public" {
@@ -51,7 +51,7 @@ resource "aws_security_group" "wide_open" {
   description = "Aegis lab: all ports open, restricted to our IP"
   vpc_id      = aws_vpc.lab.id
 
-  tags = { "aegis:misconfig" = "open_network" }
+  tags = { "aegis:misconfig" = "open_network", "aegis:logical-id" = "network/wide_open_sg" }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "all_from_our_ip" {

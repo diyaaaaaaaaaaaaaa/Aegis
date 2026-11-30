@@ -20,6 +20,8 @@ resource "random_id" "suffix" {
 resource "aws_s3_bucket" "trail_logs" {
   bucket        = "${var.name_prefix}-trail-logs-${random_id.suffix.hex}"
   force_destroy = true
+
+  tags = { "aegis:logical-id" = "logging/trail_logs_bucket" }
 }
 
 locals {
@@ -82,7 +84,7 @@ resource "aws_cloudtrail" "weak" {
   enable_log_file_validation    = false # weak: logs can be altered undetected
   include_global_service_events = true
 
-  tags = { "aegis:misconfig" = "weak_logging" }
+  tags = { "aegis:misconfig" = "weak_logging", "aegis:logical-id" = "logging/trail" }
 
   depends_on = [aws_s3_bucket_policy.trail_logs]
 }
