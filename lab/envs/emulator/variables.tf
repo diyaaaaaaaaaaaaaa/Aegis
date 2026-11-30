@@ -1,0 +1,34 @@
+variable "region" {
+  type    = string
+  default = "ap-south-1"
+}
+
+variable "moto_endpoint" {
+  description = "Moto server URL. Must be on this machine."
+  type        = string
+  # 127.0.0.1, not "localhost": on Windows "localhost" tries IPv6 first and
+  # Moto listens on IPv4 only, which made every request wait ~2 s.
+  default = "http://127.0.0.1:5000"
+
+  validation {
+    condition     = can(regex("^http://(localhost|127\\.0\\.0\\.1):[0-9]+$", var.moto_endpoint))
+    error_message = "The emulator endpoint must be on localhost, never a remote host."
+  }
+}
+
+variable "name_prefix" {
+  type    = string
+  default = "aegis-lab"
+}
+
+variable "allowed_cidr" {
+  description = "Stand-in for our own IP. 203.0.113.0/24 is reserved for documentation (RFC 5737), so no real IP is committed."
+  type        = string
+  default     = "203.0.113.10/32"
+}
+
+variable "ami_id" {
+  description = "Amazon Linux 2 image that Moto knows about."
+  type        = string
+  default     = "ami-04681a1dbd79675a5"
+}

@@ -1,0 +1,39 @@
+module "secrets" {
+  source      = "../../modules/secrets"
+  name_prefix = var.name_prefix
+}
+
+module "network" {
+  source       = "../../modules/network"
+  name_prefix  = var.name_prefix
+  allowed_cidr = var.allowed_cidr
+}
+
+module "storage" {
+  source       = "../../modules/storage"
+  name_prefix  = var.name_prefix
+  allowed_cidr = var.allowed_cidr
+  fake_secret  = module.secrets.values["s3_object"]
+}
+
+module "compute" {
+  source                 = "../../modules/compute"
+  name_prefix            = var.name_prefix
+  subnet_id              = module.network.subnet_id
+  security_group_id      = module.network.security_group_id
+  ami_id                 = var.ami_id
+  fake_secret_user_data  = module.secrets.values["ec2_user_data"]
+  fake_secret_lambda_env = module.secrets.values["lambda_env"]
+}
+
+module "iam_paths" {
+  source              = "../../modules/iam_paths"
+  name_prefix         = var.name_prefix
+  lambda_function_arn = module.compute.lambda_function_arn
+  ec2_instance_arn    = module.compute.instance_arn
+}
+
+module "logging" {
+  source      = "../../modules/logging"
+  name_prefix = var.name_prefix
+}
