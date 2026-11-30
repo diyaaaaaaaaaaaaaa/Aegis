@@ -8,7 +8,7 @@ variable "lambda_function_arn" {
   type        = string
 }
 
-variable "ec2_instance_arn" {
-  description = "EC2 instance with a privileged role (target of ssm-sendcommand)."
+variable "ec2_instance_id" {
+  description = "ID of the EC2 instance with a privileged role (target of ssm-sendcommand)."
   type        = string
 }

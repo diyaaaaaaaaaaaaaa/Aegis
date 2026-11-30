@@ -42,6 +42,10 @@ locals {
   user_name = { for p in local.path_ids : p => "${var.name_prefix}-${p}-user" }
   user_arn  = { for p, n in local.user_name : p => "arn:aws:iam::${local.account_id}:user/${n}" }
 
+  # Built here (not taken from the instance) because Moto reports instance
+  # ARNs without the account ID; this form is correct in real AWS too.
+  ec2_instance_arn = "arn:aws:ec2:${local.region}:${local.account_id}:instance/${var.ec2_instance_id}"
+
   cnpv_policy_name = "${var.name_prefix}-createnewpolicyversion-policy"
   cnpv_policy_arn  = "arn:aws:iam::${local.account_id}:policy/${local.cnpv_policy_name}"
 
@@ -94,7 +98,7 @@ locals {
           Effect = "Allow"
           Action = "ssm:SendCommand"
           Resource = [
-            var.ec2_instance_arn,
+            local.ec2_instance_arn,
             "arn:aws:ssm:${local.region}::document/AWS-RunShellScript",
           ]
         },

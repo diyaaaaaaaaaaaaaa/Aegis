@@ -39,7 +39,7 @@ module "iam_paths" {
   source              = "../../modules/iam_paths"
   name_prefix         = var.name_prefix
   lambda_function_arn = module.compute.lambda_function_arn
-  ec2_instance_arn    = module.compute.instance_arn
+  ec2_instance_id     = module.compute.instance_id
 }
 
 module "logging" {
