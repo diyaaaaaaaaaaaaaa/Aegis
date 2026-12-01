@@ -10,6 +10,7 @@ backend/.venv/
 # Aegis backend: snapshots (may describe real accounts) and local keys
 backend/runs/
 backend/.local/
+backend/evidence/
 
 # Python caches
 __pycache__/
@@ -27,3 +28,6 @@ crash.*.log
 
 # Build outputs (e.g. Lambda zip)
 **/.build/
+
+# OPA: real and replica account IDs (local only)
+policy/local/

@@ -1,0 +1,6 @@
+{
+  "limits": {
+    "max_writes_per_plan": 20,
+    "max_writes_per_run": 100
+  }
+}

@@ -8,6 +8,9 @@ python -m aegis save-fixture <run_id>
 python -m aegis load <run_id> [--ns NAME]
 python -m aegis stats [--ns NAME]
 python -m aegis paths <run_id> [--sort importance|ease] [--limit N]
+python -m aegis prove-plan <run_id> [--path N] [--target NAME]   (dry run, executes nothing)
+python -m aegis init-ledger-key | verify-ledger | ledger-stats
+python -m aegis stop [--reason TEXT] | resume [--reason TEXT]   (kill switch)
 """
 
 from __future__ import annotations
@@ -81,19 +84,32 @@ def cmd_init_key(_: argparse.Namespace) -> int:
 
 
 def cmd_discover(args: argparse.Namespace) -> int:
+    from aegis.evidence import ledger
+    from aegis.safety import gate
+
     try:
         target = get_target(args.target, args.endpoint)
         key = sec.load_key(KEY_PATH)
-    except (TargetError, sec.KeyMissingError, ValueError) as exc:
+        ledger_key = ledger.load_key()
+    except (TargetError, sec.KeyMissingError, ledger.LedgerError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 1
+    run_id = new_run_id(RUNS_DIR)
+    g = gate.discovery_gate(target.name)
+    # The gate entry names the run but doesn't protect it: retention must still work.
+    ledger.append("discovery_gate", g.ledger_data(run_id, target.name), key=ledger_key)
+    if not g.allowed:
+        print("discovery blocked by the safety policy; nothing was sent", file=sys.stderr)
+        for d in g.denied[:3]:
+            print(f"  {d['operation']}: {'; '.join(d['reasons'])}", file=sys.stderr)
+        return 3
+    print(f"safety policy: {len(g.allowed)} read calls allowed, {len(g.denied)} denied")
     deleted = retention.prune(RUNS_DIR)
-    for run_id in deleted:
-        print(f"retention: deleted old run {run_id}")
+    for old in deleted:
+        print(f"retention: deleted old run {old}")
     if not deleted:
         print("retention: nothing deleted")
-    run_id = new_run_id(RUNS_DIR)
-    snapshot = collect.collect(target, key, run_id)
+    snapshot = collect.collect(target, key, run_id, opa_allowed=g.allowed)
     path = write_snapshot(RUNS_DIR, snapshot)
     print(f"run {run_id}: status {snapshot['status']}")
     for name, st in snapshot["services"].items():
@@ -209,6 +225,137 @@ def cmd_paths(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_prove_plan(args: argparse.Namespace) -> int:
+    """Dry run: build proof plans for a run's paths and ask OPA. Nothing is executed."""
+    from aegis.evidence import ledger
+    from aegis.graph.build import build
+    from aegis.paths import score, search
+    from aegis.safety import actions as sa
+    from aegis.safety import plans as pl
+
+    run_dir = _run_dir(args.run_id)
+    snapshot = json.loads((run_dir / "snapshot.json").read_text(encoding="utf-8"))
+    schema.require_valid(snapshot)
+    try:
+        ledger_key = ledger.load_key()
+    except ledger.LedgerError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    g = build(snapshot)
+    ranked = score.rank(search.search(g).paths, "importance")
+    if args.path is not None:
+        if not 1 <= args.path <= len(ranked):
+            print(f"--path must be between 1 and {len(ranked)}", file=sys.stderr)
+            return 1
+        ranked = [ranked[args.path - 1]]
+    facts = sa.facts_from_snapshot(snapshot)
+    catalog = pl.load_catalog()
+    plans = [p for p in (pl.build_plan(path, g, facts, catalog) for path in ranked) if p]
+    target = args.target or snapshot["target"]
+    doc, _ = pl.evaluate(target, plans, facts)
+    doc["run_id"] = args.run_id
+    raw = json.dumps(doc, indent=2, sort_keys=True).encode("utf-8")
+    out = run_dir / "plans.json"
+    out.write_bytes(raw)
+    entry = ledger.append(
+        "proof_plans", pl.ledger_summary(args.run_id, doc, raw), runs=[run_dir], key=ledger_key
+    )
+
+    def name(key: str) -> str:
+        n = g.nodes.get(key)
+        return (n.props.get("name") if n else None) or ("Account admin" if key.startswith("admin:") else key)
+
+    c = doc["counts"]
+    print(f"DRY RUN (nothing executed): run {args.run_id}, target {target}")
+    if doc["opa_error"]:
+        print(f"  safety engine unavailable, everything denied: {doc['opa_error']}")
+    print(f"  plans allowed {c['plans_allowed']}/{c['plans']}", end="; ")
+    print(f"actions allowed {c['actions_allowed']}, denied {c['actions_denied']}")
+    for p in doc["plans"]:
+        mark = "ALLOW" if p["allow"] else "DENY "
+        print(f"  {mark} {name(p['start'])} -> {name(p['target'])} ({len(p['actions'])} actions)")
+        for a in p["actions"]:
+            if not a["allow"]:
+                print(f"         denied {a['operation']}: {'; '.join(a['reasons'])}")
+    print(f"plans: {out}")
+    print(f"ledger entry {entry['seq']} written; run protected as evidence")
+    return 0
+
+
+def cmd_init_ledger_key(_: argparse.Namespace) -> int:
+    from aegis.evidence import ledger
+
+    try:
+        kid = ledger.init_key()
+    except ledger.LedgerError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    print(f"created ledger key (key ID {kid}) at {ledger.KEY_PATH}")
+    print("keep it: without it, existing ledger entries can't be verified")
+    return 0
+
+
+def _log_kill_switch(state: str, reason: str) -> None:
+    from aegis.evidence import ledger
+
+    try:
+        ledger.append("kill_switch", {"state": state, "reason": reason})
+    except ledger.LedgerError as exc:
+        print(f"warning: not recorded in the ledger ({exc})", file=sys.stderr)
+
+
+def cmd_stop(args: argparse.Namespace) -> int:
+    from aegis.safety import actions as sa
+
+    sa.stop(args.reason)  # first, before anything that could fail
+    print(f"kill switch ON ({sa.STOP_FILE}): discovery and proofs are denied; cleanup stays allowed")
+    _log_kill_switch("on", args.reason)
+    return 0
+
+
+def cmd_resume(args: argparse.Namespace) -> int:
+    from aegis.safety import actions as sa
+
+    if sa.resume():
+        print("kill switch OFF")
+        _log_kill_switch("off", args.reason)
+    else:
+        print("kill switch was not on")
+    return 0
+
+
+def cmd_verify_ledger(_: argparse.Namespace) -> int:
+    from aegis.evidence import ledger
+
+    try:
+        r = ledger.verify(runs_dir=RUNS_DIR)
+    except ledger.LedgerError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    if r.ok:
+        print(f"ledger OK: {len(r.entries)} entries, chain and signatures valid")
+        return 0
+    print(f"ledger FAILED verification ({len(r.problems)} problems):", file=sys.stderr)
+    for p in r.problems:
+        print(f"  {p}", file=sys.stderr)
+    return 2
+
+
+def cmd_ledger_stats(_: argparse.Namespace) -> int:
+    from aegis.evidence import ledger
+
+    try:
+        r = ledger.verify(runs_dir=RUNS_DIR)
+    except ledger.LedgerError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    if not r.ok:
+        print("ledger failed verification; run verify-ledger", file=sys.stderr)
+        return 2
+    print(json.dumps(ledger.stats(r.entries), indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="aegis")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -241,6 +388,28 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--sort", choices=["importance", "ease"], default="importance")
     pa.add_argument("--limit", type=int, default=None)
     pa.set_defaults(fn=cmd_paths)
+    pp = sub.add_parser(
+        "prove-plan", help="dry run: build proof plans and check them with OPA (executes nothing)"
+    )
+    pp.add_argument("run_id")
+    pp.add_argument("--path", type=int, default=None, help="only the path with this importance rank")
+    pp.add_argument("--target", default=None, help="registered target to check against (default: the run's)")
+    pp.set_defaults(fn=cmd_prove_plan)
+    sub.add_parser("init-ledger-key", help="create the evidence ledger key").set_defaults(
+        fn=cmd_init_ledger_key
+    )
+    sp = sub.add_parser("stop", help="kill switch ON: deny discovery and proofs (cleanup stays allowed)")
+    sp.add_argument("--reason", default="")
+    sp.set_defaults(fn=cmd_stop)
+    rs = sub.add_parser("resume", help="kill switch OFF")
+    rs.add_argument("--reason", default="")
+    rs.set_defaults(fn=cmd_resume)
+    sub.add_parser("verify-ledger", help="check the evidence ledger's chain and signatures").set_defaults(
+        fn=cmd_verify_ledger
+    )
+    sub.add_parser("ledger-stats", help="ledger counts and blocked-action rate").set_defaults(
+        fn=cmd_ledger_stats
+    )
     args = ap.parse_args(argv)
     return args.fn(args)
 

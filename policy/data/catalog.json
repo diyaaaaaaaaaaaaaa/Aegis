@@ -1,0 +1,106 @@
+{
+  "catalog": {
+    "version": 1,
+    "approved": "2026-11-30, team, as drafted (docs/DECISIONS.md)",
+    "canary": {
+      "action": "iam:GetAccountSummary",
+      "document": "canary",
+      "inline_policy_name": "aegis-proof-canary",
+      "policy_logical_id": "iam_paths/canary_policy"
+    },
+    "new_resource_prefix": "aegis-proof-",
+    "aws_owned": ["arn:aws:ssm:{region}::document/AWS-RunShellScript"],
+    "rules": {
+      "CAN_ASSUME": {
+        "success": "assumed-role ARN",
+        "proof": [
+          {"op": "sts:AssumeRole", "on": "dst", "write": false, "params": {"duration_seconds": 900}},
+          {"op": "sts:GetCallerIdentity", "on": "none", "write": false}
+        ]
+      },
+      "CAN_UPDATE_TRUST": {
+        "success": "assumed-role ARN",
+        "proof": [
+          {"op": "iam:GetRole", "on": "dst", "write": false},
+          {"op": "iam:UpdateAssumeRolePolicy", "on": "dst", "write": true, "undo": ["iam:UpdateAssumeRolePolicy"], "params": {"document": "add-self"}},
+          {"op": "sts:AssumeRole", "on": "dst", "write": false, "params": {"duration_seconds": 900}},
+          {"op": "sts:GetCallerIdentity", "on": "none", "write": false}
+        ]
+      },
+      "CAN_CREATE_ACCESS_KEY": {
+        "success": "target user ARN",
+        "proof": [
+          {"op": "iam:CreateAccessKey", "on": "dst", "write": true, "undo": ["iam:DeleteAccessKey"]},
+          {"op": "sts:GetCallerIdentity", "on": "none", "write": false}
+        ]
+      },
+      "CAN_CREATE_POLICY_VERSION": {
+        "success": "canary call succeeds",
+        "proof": [
+          {"op": "iam:CreatePolicyVersion", "on": "via", "write": true, "undo": ["iam:SetDefaultPolicyVersion", "iam:DeletePolicyVersion"], "params": {"document": "canary", "set_as_default": true}},
+          {"op": "iam:GetAccountSummary", "on": "none", "write": false}
+        ]
+      },
+      "CAN_ATTACH_USER_POLICY": {
+        "success": "canary call succeeds",
+        "proof": [
+          {"op": "iam:AttachUserPolicy", "on": "via", "write": true, "undo": ["iam:DetachUserPolicy"], "params": {"policy": "iam_paths/canary_policy"}},
+          {"op": "iam:GetAccountSummary", "on": "none", "write": false}
+        ]
+      },
+      "CAN_PUT_USER_POLICY": {
+        "success": "canary call succeeds",
+        "proof": [
+          {"op": "iam:PutUserPolicy", "on": "via", "write": true, "undo": ["iam:DeleteUserPolicy"], "params": {"document": "canary", "policy_name": "aegis-proof-canary"}},
+          {"op": "iam:GetAccountSummary", "on": "none", "write": false}
+        ]
+      },
+      "CAN_PASS_ROLE_TO_NEW_LAMBDA": {
+        "success": "role ARN",
+        "proof": [
+          {"op": "lambda:CreateFunction", "on": "new_function+dst", "write": true, "undo": ["lambda:DeleteFunction"], "params": {"code": "identity-probe"}},
+          {"op": "lambda:InvokeFunction", "on": "new_function", "write": false}
+        ]
+      },
+      "CAN_EDIT_LAMBDA": {
+        "success": "role ARN",
+        "proof": [
+          {"op": "lambda:GetFunction", "on": "dst", "write": false},
+          {"op": "lambda:UpdateFunctionCode", "on": "dst", "write": true, "undo": ["lambda:UpdateFunctionCode"], "params": {"code": "identity-probe"}},
+          {"op": "lambda:InvokeFunction", "on": "dst", "write": false}
+        ]
+      },
+      "CAN_SEND_COMMAND": {
+        "success": "instance-role ARN",
+        "proof": [
+          {"op": "ssm:SendCommand", "on": "dst+run_shell_doc", "write": true, "undo": [], "no_cleanup_reason": "only command history remains; no resource is changed", "params": {"command": "aws sts get-caller-identity"}},
+          {"op": "ssm:GetCommandInvocation", "on": "dst", "write": false}
+        ]
+      },
+      "CAN_READ_SECRET": {
+        "success": "fingerprint matches; the value is never kept",
+        "proof": [
+          {"op": "ssm:GetParameter", "on": "holder", "when_location": "ssm_parameter", "write": false},
+          {"op": "lambda:GetFunctionConfiguration", "on": "holder", "when_location": "lambda_env", "write": false},
+          {"op": "ec2:DescribeInstanceAttribute", "on": "holder", "when_location": "ec2_user_data", "write": false, "params": {"attribute": "userData"}}
+        ]
+      },
+      "CAN_READ_OBJECTS": {
+        "success": "fingerprint matches; the value is never kept",
+        "proof": [
+          {"op": "s3:GetObject", "on": "objects", "write": false}
+        ]
+      },
+      "AUTHENTICATES_AS": {
+        "success": "user ARN",
+        "proof": [
+          {"op": "sts:GetCallerIdentity", "on": "none", "write": false, "params": {"credentials": "found-key"}}
+        ]
+      },
+      "CAN_REACH": {
+        "success": "not proven by an action in v1 (exposure finding only)",
+        "proof": []
+      }
+    }
+  }
+}

@@ -80,8 +80,11 @@ def _isolated_session() -> boto3.session.Session:
 class Clients:
     """Lazily creates one guarded client per service for a target."""
 
-    def __init__(self, target: Target) -> None:
+    def __init__(self, target: Target, opa_allowed: frozenset[str] | None = None) -> None:
+        """opa_allowed: "service:Operation" calls the safety policy allowed for this run
+        (decision S3). When given, every other call is refused before it is built."""
         self.target = target
+        self.opa_allowed = opa_allowed
         self._session = _isolated_session()
         self._cache: dict[str, Any] = {}
         self._config = Config(
@@ -109,6 +112,11 @@ class Clients:
         if netloc != self._netloc:
             raise guard.GuardError("blocked: request is not addressed to the target endpoint")
 
+    def _opa_gate(self, model: Any, **_: Any) -> None:
+        call = f"{model.service_model.service_name}:{model.name}"
+        if call not in (self.opa_allowed or frozenset()):
+            raise guard.GuardError(f"blocked by safety policy: {call} was not allowed for this run")
+
     def get(self, service: str) -> Any:
         if service not in self._cache:
             client = self._session.client(
@@ -120,5 +128,8 @@ class Clients:
                 config=self._config,
             )
             client.meta.events.register_first("before-sign", self._pin_endpoint)
-            self._cache[service] = guard.install(client)
+            guard.install(client)
+            if self.opa_allowed is not None:
+                client.meta.events.register_first("before-parameter-build", self._opa_gate)
+            self._cache[service] = client
         return self._cache[service]

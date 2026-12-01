@@ -1,0 +1,44 @@
+# Checks the OPA safety policy on every push and pull request: formatting,
+# strict compile checks, and the Rego unit tests with 100% coverage required.
+# Never connects to AWS and needs no secrets. Actions are pinned to commit IDs.
+name: policy-checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  opa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      POLICY_DATA: >-
+        policy/data/catalog.json policy/data/targets.json
+        policy/data/reads.json policy/data/limits.json
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install OPA
+        uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
+        with:
+          version: 1.22.4
+
+      - name: Show OPA version
+        run: opa version
+
+      - name: Check formatting
+        run: opa fmt --list --fail policy
+
+      - name: Strict check
+        run: opa check --strict policy/aegis $POLICY_DATA
+
+      - name: Tests (100% coverage required)
+        run: |
+          opa test -v policy/aegis $POLICY_DATA
+          opa test --threshold 100 policy/aegis $POLICY_DATA

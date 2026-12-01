@@ -478,8 +478,8 @@ def _error_text(exc: Exception) -> str:
     return type(exc).__name__
 
 
-def collect(target: Target, key: bytes, run_id: str) -> dict:
-    clients = Clients(target)
+def collect(target: Target, key: bytes, run_id: str, opa_allowed: frozenset[str] | None = None) -> dict:
+    clients = Clients(target, opa_allowed)
     started = _now()
     status = {s: {"complete": False, "error": None} for s in SERVICES}
     resources = _empty_resources()
