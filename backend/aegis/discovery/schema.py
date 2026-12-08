@@ -94,7 +94,7 @@ SNAPSHOT: dict[str, Any] = {
                     "tags": "tags",
                 }
             ],
-            "instance_profiles": [{"arn": "str", "name": "str", "roles": ["str"]}],
+            "instance_profiles": [{"arn": "str", "name": "str", "roles": ["str"], "tags?": "tags"}],
         },
         "lambda": {
             "functions": [
@@ -105,6 +105,7 @@ SNAPSHOT: dict[str, Any] = {
                     "runtime": "str?",
                     "tags": "tags",
                     "env_var_names": ["str"],
+                    "url_auth_types?": ["str"],
                     "secrets": [SECRET],
                 }
             ]
@@ -122,6 +123,7 @@ SNAPSHOT: dict[str, Any] = {
                     "instance_profile_arn": "str?",
                     "tags": "tags",
                     "user_data_present": "bool",
+                    "has_key_pair?": "bool",
                     "secrets": [SECRET],
                 }
             ],
@@ -206,11 +208,13 @@ SNAPSHOT: dict[str, Any] = {
                         }
                     ],
                     "objects_truncated": "bool",
+                    "policy_is_public?": "bool?",
                 }
             ],
         },
         "ssm": {
-            "parameters": [{"name": "str", "arn": "str", "type": "str", "tags": "tags", "secrets": [SECRET]}]
+            "parameters": [{"name": "str", "arn": "str", "type": "str", "tags": "tags", "secrets": [SECRET]}],
+            "managed_instances?": [{"instance_id": "str", "ping_status": "str"}],
         },
         "cloudtrail": {
             "trails": [

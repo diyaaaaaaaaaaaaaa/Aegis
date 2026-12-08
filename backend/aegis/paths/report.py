@@ -72,8 +72,12 @@ def _secret_note(g: Graph, info: dict, admin: str) -> dict:
     }
 
 
-def build_report(snapshot: dict, **search_limits) -> dict:
+def build_report(snapshot: dict, checks: dict | None = None, **search_limits) -> dict:
     g = build(snapshot)
+    if checks:
+        from aegis.checks.simulate import apply_checks
+
+        apply_checks(g, checks)
     r = search.search(g, **search_limits)
     ranked = score.rank(r.paths, "importance")
     ease = {p.path_id: i + 1 for i, p in enumerate(score.rank(r.paths, "ease"))}

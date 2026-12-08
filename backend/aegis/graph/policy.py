@@ -401,3 +401,12 @@ def public_acl_grants(bucket: dict, account_pab: dict | None) -> list[str]:
         "http://acs.amazonaws.com/groups/global/AuthenticatedUsers",
     )
     return sorted({g["permission"] for g in bucket.get("acl_grants", []) if g.get("grantee") in groups})
+
+
+def policy_is_public(document: dict | None) -> bool:
+    """Aegis's own verdict: an Allow to everyone ("*") without a fixed-value
+    condition (e.g. aws:SourceIp) is public. Compared with AWS's own verdict
+    (s3:GetBucketPolicyStatus) in the milestone 5 key gate."""
+    return any(
+        st.effect == "Allow" and _is_public_statement(st) for st in statements(document, "bucket_policy")
+    )

@@ -40,6 +40,9 @@ KINDS: dict[str, set[str]] = {
     "proof_plans": {"run_id", "target", "kill_switch", "opa_error", "counts", "plans_sha256", "plans"},
     "kill_switch": {"state", "reason"},
     "paths_report": {"run_id", "target", "counts", "report_sha256"},
+    "key_gate": {"run_id", "target", "passed", "checks"},
+    "checks": {"run_id", "target", "counts", "checks_sha256"},
+    "account_check": {"target", "passed", "checks"},
 }
 FORBIDDEN_KEYS = {
     "value",

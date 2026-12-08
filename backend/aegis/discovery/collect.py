@@ -55,6 +55,10 @@ def _or_none_if_not_configured(fn: Callable[[], Any]) -> Any:
         raise
 
 
+def _is_real(c: Clients) -> bool:
+    return getattr(c.target, "kind", "emulator") == "real"
+
+
 def _paginate(client: Any, op: str, key: str, **kwargs: Any) -> list:
     out: list = []
     for page in client.get_paginator(op).paginate(**kwargs):
@@ -164,6 +168,12 @@ def collect_iam(c: Clients, key: bytes) -> dict:
                 "tags": tags,
             }
         )
+    if _is_real(c):
+        # Milestone 5 (R13): Moto lacks ListInstanceProfileTags.
+        for prof in profiles.values():
+            prof["tags"] = _tags(
+                _paginate(iam, "list_instance_profile_tags", "Tags", InstanceProfileName=prof["name"])
+            )
     return {
         "users": out_users,
         "groups": out_groups,
@@ -178,8 +188,16 @@ def collect_lambda(c: Clients, key: bytes) -> dict:
     out = []
     for f in _paginate(lam, "list_functions", "Functions"):
         env = (f.get("Environment") or {}).get("Variables") or {}
+        extra = {}
+        if _is_real(c):
+            # Milestone 5 (R13): Moto lacks ListFunctionUrlConfigs. AuthType only.
+            urls = _paginate(
+                lam, "list_function_url_configs", "FunctionUrlConfigs", FunctionName=f["FunctionArn"]
+            )
+            extra["url_auth_types"] = sorted({u.get("AuthType", "") for u in urls})
         out.append(
             {
+                **extra,
                 "arn": f["FunctionArn"],
                 "name": f["FunctionName"],
                 "role": f["Role"],
@@ -242,6 +260,7 @@ def collect_ec2(c: Clients, key: bytes, account_id: str | None, region: str) -> 
                     "instance_profile_arn": (i.get("IamInstanceProfile") or {}).get("Arn"),
                     "tags": _tags(i.get("Tags")),
                     "user_data_present": bool(raw),
+                    "has_key_pair": bool(i.get("KeyName")),  # decision R16; the name is not kept
                     "secrets": found,
                 }
             )
@@ -376,6 +395,11 @@ def collect_s3(c: Clients, key: bytes, account_id: str | None) -> dict:
         pab = _or_none_if_not_configured(lambda n=name: s3.get_public_access_block(Bucket=n))
         tags = _or_none_if_not_configured(lambda n=name: s3.get_bucket_tagging(Bucket=n))
         objects, truncated = _scan_objects(s3, name, key)
+        extra = {}
+        if _is_real(c):
+            # Milestone 5 (R13): AWS's own "is this bucket policy public" verdict.
+            st = _or_none_if_not_configured(lambda n=name: s3.get_bucket_policy_status(Bucket=n))
+            extra["policy_is_public"] = (st or {}).get("PolicyStatus", {}).get("IsPublic") if st else None
         grants = []
         for g in acl.get("Grants", []):
             gr = g.get("Grantee", {})
@@ -398,6 +422,7 @@ def collect_s3(c: Clients, key: bytes, account_id: str | None) -> dict:
                 "public_access_block": {"value": pab["PublicAccessBlockConfiguration"] if pab else None},
                 "objects": objects,
                 "objects_truncated": truncated,
+                **extra,
             }
         )
     return {"account_public_access_block": {"value": account_pab}, "buckets": buckets}
@@ -417,7 +442,15 @@ def collect_ssm(c: Clients, key: bytes) -> dict:
             del value
         tags = ssm.list_tags_for_resource(ResourceType="Parameter", ResourceId=name).get("TagList", [])
         out.append({"name": name, "arn": arn, "type": ptype, "tags": _tags(tags), "secrets": found})
-    return {"parameters": out}
+    result: dict = {"parameters": out}
+    if _is_real(c):
+        # Milestone 5 (R13): SSM agent status per instance (Moto lacks this call).
+        result["managed_instances"] = [
+            {"instance_id": i["InstanceId"], "ping_status": i.get("PingStatus", "")}
+            for i in _paginate(ssm, "describe_instance_information", "InstanceInformationList")
+            if i.get("ResourceType", "EC2Instance") == "EC2Instance"
+        ]
+    return result
 
 
 def collect_cloudtrail(c: Clients, key: bytes) -> dict:
@@ -480,6 +513,10 @@ def _error_text(exc: Exception) -> str:
 
 def collect(target: Target, key: bytes, run_id: str, opa_allowed: frozenset[str] | None = None) -> dict:
     clients = Clients(target, opa_allowed)
+    if target.kind == "real":
+        # Decision R9: prove the registered account and the reader role before
+        # anything else is sent. Failure aborts the run (it is not 'partial').
+        clients.verify_identity()
     started = _now()
     status = {s: {"complete": False, "error": None} for s in SERVICES}
     resources = _empty_resources()

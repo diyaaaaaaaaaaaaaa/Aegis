@@ -15,8 +15,8 @@ def clients():
     return Clients(get_target("emulator", CLOSED))
 
 
-def test_allow_list_has_exactly_32_calls():
-    assert len(guard.ALLOWED_CALLS) == 32
+def test_allow_list_has_exactly_37_calls():
+    assert len(guard.ALLOWED_CALLS) == 37
 
 
 def test_every_allowed_call_exists_in_botocore():
@@ -42,11 +42,7 @@ def test_every_allowed_call_exists_in_botocore():
         ("lambda", "get_function", {"FunctionName": "f"}),
         ("ssm", "send_command", {"DocumentName": "AWS-RunShellScript", "InstanceIds": ["i-1"]}),
         ("sts", "assume_role", {"RoleArn": "arn:aws:iam::1:role/r", "RoleSessionName": "s"}),
-        (
-            "iam",
-            "simulate_principal_policy",
-            {"PolicySourceArn": "arn:aws:iam::1:user/u", "ActionNames": ["s3:*"]},
-        ),
+        ("iam", "get_credential_report", {}),  # read-only, but not on the list
     ],
 )
 def test_calls_off_the_list_are_blocked_before_sending(clients, service, method, kwargs):

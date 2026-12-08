@@ -1,7 +1,7 @@
 """Read-only guard: blocks every AWS call that is not on a fixed allow-list.
 
-The allow-list is exactly the 32 calls verified against Moto 5.2.5 on
-2026-11-30 (see docs/DECISIONS.md, "Verified AWS calls"). Adding a call here
+The allow-list is the 32 calls verified against Moto 5.2.5 on 2026-11-30,
+plus 5 read-only calls added in milestone 5 (see docs/DECISIONS.md). Adding a call here
 requires verifying it first and logging the decision.
 
 The guard runs inside botocore, before the request is built, so a blocked
@@ -48,6 +48,13 @@ ALLOWED_CALLS: frozenset[tuple[str, str]] = frozenset(
         ("cloudtrail", "GetTrailStatus"),
         ("cloudtrail", "GetEventSelectors"),
         ("cloudtrail", "ListTags"),
+        # Milestone 5 (decision R13): read-only, verified on real AWS in the first
+        # real session before results are relied on (Moto lacks the first three).
+        ("ssm", "DescribeInstanceInformation"),
+        ("lambda", "ListFunctionUrlConfigs"),
+        ("iam", "ListInstanceProfileTags"),
+        ("s3", "GetBucketPolicyStatus"),
+        ("iam", "SimulatePrincipalPolicy"),
     }
 )
 

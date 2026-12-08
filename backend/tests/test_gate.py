@@ -21,7 +21,7 @@ POLICY = Path(__file__).resolve().parents[2] / "policy"
 def test_read_list_in_policy_equals_the_code_allow_list():
     reads = json.loads((POLICY / "data" / "reads.json").read_text(encoding="utf-8"))["reads"]
     assert reads == gate.read_calls()
-    assert len(reads) == 32
+    assert len(reads) == 37
 
 
 def test_client_blocks_a_call_opa_did_not_allow():
@@ -43,9 +43,9 @@ def test_code_allow_list_still_applies_when_opa_allows_more():
 
 
 @needs_opa
-def test_gate_allows_all_32_reads_on_the_emulator(tmp_path):
+def test_gate_allows_all_37_reads_on_the_emulator(tmp_path):
     g = gate.discovery_gate("emulator", stop_file=tmp_path / "STOP")
-    assert len(g.allowed) == 32 and g.denied == [] and g.opa_error is None
+    assert len(g.allowed) == 37 and g.denied == [] and g.opa_error is None
 
 
 @needs_opa

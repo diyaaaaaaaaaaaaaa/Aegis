@@ -288,6 +288,7 @@ def _carry_identity_tags(g: Graph, snap: dict) -> None:
         [(u["arn"], u["tags"]) for u in res["iam"]["users"]]
         + [(r["arn"], r["tags"]) for r in res["iam"]["roles"]]
         + [(p["arn"], p["tags"]) for p in res["iam"]["policies"]]
+        + [(p["arn"], p.get("tags") or {}) for p in res["iam"]["instance_profiles"]]
         + [(f["arn"], f["tags"]) for f in res["lambda"]["functions"]]
         + [(i["arn"], i["tags"]) for i in res["ec2"]["instances"]]
         + [(s["id"], s["tags"]) for s in res["ec2"]["security_groups"]]
@@ -422,6 +423,8 @@ def _identity_attacks(g: Graph, snap: dict, stmts: dict, admins: set[str], acct:
                             _attack(g, "CAN_READ_SECRET", p_arn, sk, d, s_iam | {"lambda"}, via=action)
                         break
         doc_arn = f"arn:aws:ssm:{region}::document/{RUN_SHELL_DOC}"
+        # SSM agent status from DescribeInstanceInformation (real AWS only); else unknown.
+        ping = {m["instance_id"]: m["ping_status"] for m in res["ssm"].get("managed_instances") or []}
         for i in res["ec2"]["instances"]:
             d = policy.evaluate_all(st, [("ssm:SendCommand", i["arn"]), ("ssm:SendCommand", doc_arn)])
             if d.allowed:
@@ -432,7 +435,7 @@ def _identity_attacks(g: Graph, snap: dict, stmts: dict, admins: set[str], acct:
                     i["arn"],
                     d,
                     s_iam | {"ec2"},
-                    conditions=[{"ssm_agent_status": "unknown"}],
+                    conditions=[{"ssm_agent_status": ping.get(i["id"], "unknown")}],
                 )
             secrets = [k for (h, k) in holds if h == i["arn"]]
             if secrets:

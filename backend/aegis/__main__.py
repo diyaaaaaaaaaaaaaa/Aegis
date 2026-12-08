@@ -22,9 +22,11 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aegis.aws import guard
 from aegis.aws.clients import TargetError, get_target
 from aegis.discovery import collect, protect, retention, schema
 from aegis.discovery import secrets as sec
+from aegis.redact import redact
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 RUNS_DIR = BACKEND_DIR / "runs"
@@ -109,8 +111,15 @@ def cmd_discover(args: argparse.Namespace) -> int:
         print(f"retention: deleted old run {old}")
     if not deleted:
         print("retention: nothing deleted")
-    snapshot = collect.collect(target, key, run_id, opa_allowed=g.allowed)
+    try:
+        snapshot = collect.collect(target, key, run_id, opa_allowed=g.allowed)
+    except (TargetError, guard.GuardError) as exc:
+        # Real target: wrong/long-term credentials, wrong account or role. Nothing else was sent.
+        print(f"discovery stopped before reading anything: {exc}", file=sys.stderr)
+        return 1
     path = write_snapshot(RUNS_DIR, snapshot)
+    if target.kind == "real":
+        print("identity: registered account, aegis-reader role (verified first)")
     print(f"run {run_id}: status {snapshot['status']}")
     for name, st in snapshot["services"].items():
         print(f"  {name:<11} {'complete' if st['complete'] else 'INCOMPLETE (' + str(st['error']) + ')'}")
@@ -211,13 +220,19 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _checks_for(run_dir: Path) -> dict | None:
+    """Simulator results for a real run (checks.json), if `check` has been run."""
+    p = run_dir / "checks.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
 def cmd_paths(args: argparse.Namespace) -> int:
     from aegis.paths import report
 
     run_dir = _run_dir(args.run_id)
     snapshot = json.loads((run_dir / "snapshot.json").read_text(encoding="utf-8"))
     schema.require_valid(snapshot)
-    rep = report.build_report(snapshot)
+    rep = report.build_report(snapshot, checks=_checks_for(run_dir))
     out = run_dir / "paths.json"
     out.write_text(json.dumps(rep, indent=2, sort_keys=True), encoding="utf-8")
     print(report.render(rep, sort=args.sort, limit=args.limit))
@@ -242,6 +257,11 @@ def cmd_prove_plan(args: argparse.Namespace) -> int:
         print(exc, file=sys.stderr)
         return 1
     g = build(snapshot)
+    checks = _checks_for(run_dir)
+    if checks:
+        from aegis.checks.simulate import apply_checks
+
+        apply_checks(g, checks)
     ranked = score.rank(search.search(g).paths, "importance")
     if args.path is not None:
         if not 1 <= args.path <= len(ranked):
@@ -276,7 +296,7 @@ def cmd_prove_plan(args: argparse.Namespace) -> int:
         print(f"  {mark} {name(p['start'])} -> {name(p['target'])} ({len(p['actions'])} actions)")
         for a in p["actions"]:
             if not a["allow"]:
-                print(f"         denied {a['operation']}: {'; '.join(a['reasons'])}")
+                print(redact(f"         denied {a['operation']}: {'; '.join(a['reasons'])}"))
     print(f"plans: {out}")
     print(f"ledger entry {entry['seq']} written; run protected as evidence")
     return 0
@@ -410,6 +430,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ledger-stats", help="ledger counts and blocked-action rate").set_defaults(
         fn=cmd_ledger_stats
     )
+    from aegis import cli_real
+
+    cli_real.add_parsers(sub)
     args = ap.parse_args(argv)
     return args.fn(args)
 

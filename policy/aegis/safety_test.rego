@@ -360,7 +360,7 @@ test_run_over_budget_denies_every_plan if {
 
 # ---------------------------------------------------------------- data sanity
 
-test_read_list_has_32_calls if count(data.reads) == 32
+test_read_list_has_37_calls if count(data.reads) == 37
 
 test_catalog_proof_ops_unique_per_rule if {
 	every rule in data.catalog.rules {
