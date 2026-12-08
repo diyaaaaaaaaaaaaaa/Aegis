@@ -22,6 +22,12 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
+variable "require_imdsv2" {
+  description = "Require IMDSv2 tokens for the instance metadata service."
+  type        = bool
+  default     = true
+}
+
 variable "associate_public_ip" {
   description = "Give the instance a public IP (reachable only from allowed_cidr via the security group)."
   type        = bool

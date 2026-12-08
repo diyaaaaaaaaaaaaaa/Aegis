@@ -36,3 +36,11 @@ jobs:
       - name: Validate
         working-directory: lab/envs/emulator
         run: tofu validate
+
+      - name: Init real target (no backend, no AWS, no credentials)
+        working-directory: lab/envs/real
+        run: tofu init -backend=false -input=false
+
+      - name: Validate real target
+        working-directory: lab/envs/real
+        run: tofu validate

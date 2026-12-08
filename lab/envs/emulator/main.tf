@@ -21,6 +21,7 @@ module "storage" {
   name_prefix              = var.name_prefix
   allowed_cidr             = var.allowed_cidr
   fake_secret              = module.secrets.values["s3_object"]
+  plant_real_key           = true # Moto's key works nowhere else
   leaked_access_key_id     = module.leaked_key.access_key_id
   leaked_secret_access_key = module.leaked_key.secret_access_key
 }

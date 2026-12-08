@@ -52,17 +52,23 @@ resource "aws_s3_object" "deploy_script" {
   bucket       = aws_s3_bucket.data.id
   key          = "scripts/deploy.sh"
   content_type = "text/x-shellscript"
-  content      = <<-EOT
-    #!/bin/sh
-    # Aegis lab: secrets planted for discovery.
-    # DB_PASSWORD is FAKE. The AWS key is REAL but lab-only: it belongs to a
-    # low-power user that can only read one parameter, only from our own IP,
-    # and it is destroyed with the lab.
-    export DB_PASSWORD="${var.fake_secret}"
-    export AWS_ACCESS_KEY_ID="${var.leaked_access_key_id}"
-    export AWS_SECRET_ACCESS_KEY="${var.leaked_secret_access_key}"
-    echo "deploying..."
-  EOT
+  # The real key is written into the script only when plant_real_key is true,
+  # which on real AWS happens only after the milestone 5 key gate passes.
+  content = join("\n", concat(
+    [
+      "#!/bin/sh",
+      "# Aegis lab: secrets planted for discovery.",
+      "# DB_PASSWORD is FAKE. The AWS key (when planted) is REAL but lab-only: it",
+      "# belongs to a low-power user that can only read one parameter, only from",
+      "# our own IP, and it is destroyed with the lab.",
+      "export DB_PASSWORD=\"${var.fake_secret}\"",
+    ],
+    var.plant_real_key ? [
+      "export AWS_ACCESS_KEY_ID=\"${var.leaked_access_key_id}\"",
+      "export AWS_SECRET_ACCESS_KEY=\"${var.leaked_secret_access_key}\"",
+    ] : ["# (no AWS key planted: the milestone 5 key gate has not passed)"],
+    ["echo \"deploying...\"", ""],
+  ))
 
   tags = { "aegis:secret" = "s3_object" }
 }

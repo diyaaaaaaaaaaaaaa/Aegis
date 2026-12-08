@@ -14,6 +14,11 @@ variable "fake_secret" {
   sensitive   = true
 }
 
+variable "plant_real_key" {
+  description = "Write the leaked user's key into the script. On real AWS: only after the milestone 5 key gate passes."
+  type        = bool
+}
+
 variable "leaked_access_key_id" {
   description = "Access key ID of the low-power leaked user (planted in the script)."
   type        = string

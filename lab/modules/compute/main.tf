@@ -60,11 +60,19 @@ resource "aws_instance" "app" {
   iam_instance_profile        = aws_iam_instance_profile.ec2_privileged.name
   associate_public_ip_address = var.associate_public_ip
 
+  # Hardening (decision R11/R16): no key pair (key_name is never set), IMDSv2
+  # only, and nothing listening: sshd is stopped and disabled at boot.
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = var.require_imdsv2 ? "required" : "optional"
+  }
+
   # Location: FAKE secret in a startup script.
   user_data = <<-EOT
     #!/bin/bash
     # Aegis lab: FAKE secret planted for discovery. Not a real credential.
     export API_TOKEN="${var.fake_secret_user_data}"
+    systemctl disable --now sshd || true
     echo "app starting"
   EOT
 
