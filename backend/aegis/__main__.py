@@ -376,6 +376,24 @@ def cmd_ledger_stats(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_dashboard(args: argparse.Namespace) -> int:
+    """Write the dashboard's data files from one emulator run (decision E3)."""
+    from aegis import dashboard_export as dx
+    from aegis.evidence import ledger
+
+    run_dir = _run_dir(args.run_id)
+    try:
+        verify = ledger.verify(runs_dir=RUNS_DIR)
+        files = dx.build(run_dir, verify, dx.banned_phrases())
+    except (ledger.LedgerError, dx.ExportError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    for p in dx.write(files, Path(args.out) if args.out else None):
+        print(f"  {p.name}")
+    print(f"dashboard data written for run {args.run_id}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="aegis")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -430,6 +448,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ledger-stats", help="ledger counts and blocked-action rate").set_defaults(
         fn=cmd_ledger_stats
     )
+    ex = sub.add_parser("export-dashboard", help="write the local dashboard's data from an emulator run")
+    ex.add_argument("run_id")
+    ex.add_argument("--out", help="output folder (default: dashboard/public/data)")
+    ex.set_defaults(fn=cmd_export_dashboard)
     from aegis import cli_real
 
     cli_real.add_parsers(sub)

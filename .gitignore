@@ -31,3 +31,8 @@ crash.*.log
 
 # OPA: real and replica account IDs (local only)
 policy/local/
+
+# Dashboard (decision E3): dependencies, build output and generated run data
+dashboard/node_modules/
+dashboard/dist/
+dashboard/public/data/

@@ -159,7 +159,9 @@ def test_policy_files_exclude_tests_and_include_local(tmp_path):
     (tmp_path / "local").mkdir()
     for p in ("aegis/safety.rego", "aegis/safety_test.rego", "data/a.json", "local/targets.json"):
         (tmp_path / p).write_text("{}", encoding="utf-8")
-    names = [p.relative_to(tmp_path).as_posix() for p in opa.policy_files(tmp_path)]
+    from tests.conftest import _policy_files  # the real function, not the test-isolation wrapper
+
+    names = [p.relative_to(tmp_path).as_posix() for p in _policy_files(tmp_path)]
     assert names == ["aegis/safety.rego", "data/a.json", "local/targets.json"]
 
 
