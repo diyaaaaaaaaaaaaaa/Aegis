@@ -1,0 +1,17 @@
+{
+  "about": "Decision T2: every text/background pair the dashboard uses, checked by `npm run check:contrast` against WCAG AA (4.5:1 normal text, 3:1 for pairs used only for large text: 24px+, or 18.66px+ bold). Colour values are read from the :root block of src/styles.css.",
+  "pairs": [
+    { "text": "--milk", "bg": "--wine", "where": "masthead, Denied, Act, solid Wine buttons, error box, target node in chains" },
+    { "text": "--ink", "bg": "--milk", "where": "body text, tables, Track and neutral badges, chain nodes" },
+    { "text": "--ink-2", "bg": "--milk", "where": "lead paragraphs, reasons, table headers, hints (on Milk only)" },
+    { "text": "--wine", "bg": "--milk", "where": "headings, pipeline numbers, outlined buttons" },
+    { "text": "--ink", "bg": "--heavenly", "where": "stat tiles, selected tab, start node in chains" },
+    { "text": "--ink", "bg": "--heavenly-tint", "where": "cards, path cards, Allowed and Track* badges, milestones, tab hover" },
+    { "text": "--wine", "bg": "--heavenly-tint", "where": "path rank numbers, route arrows, milestone numbers (large or bold)" },
+    { "text": "--ink", "bg": "--wine-tint", "where": "Attend badge" }
+  ],
+  "never": [
+    { "text": "--milk", "bg": "--heavenly", "why": "1.88:1, fails AA" },
+    { "text": "--ink-2", "bg": "--heavenly", "why": "3.30:1, fails AA for normal text" }
+  ]
+}

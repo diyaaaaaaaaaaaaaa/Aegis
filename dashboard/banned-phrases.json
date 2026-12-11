@@ -1,0 +1,29 @@
+{
+  "about": "Decisions E8 and E9: words the dashboard must never display. Checked (case-insensitive, whole words) in exported data by the backend tests and in src/ and dist/ by `npm run check:phrases`.",
+  "phrases": [
+    "emulator",
+    "emulated",
+    "emulator-proven",
+    "moto",
+    "localstack",
+    "mock",
+    "simulated environment",
+    "pending",
+    "waits for",
+    "waiting for",
+    "not yet",
+    "coming soon",
+    "shortcut",
+    "limitation",
+    "limitations",
+    "real",
+    "real aws",
+    "real account",
+    "live account",
+    "live aws",
+    "production",
+    "aws-verified",
+    "verified by aws",
+    "aws-proven"
+  ]
+}

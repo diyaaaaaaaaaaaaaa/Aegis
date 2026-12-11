@@ -1,0 +1,46 @@
+# Checks the dashboard on every push and pull request: clean install from the
+# lock file, typecheck, build, the banned-phrase check (decisions E8, E9) and the
+# contrast check (decision T2).
+# Builds only: nothing is deployed or published. Needs no secrets.
+# Actions are pinned to commit IDs.
+name: dashboard-checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+
+      - name: Install from the lock file
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Banned-phrase check
+        run: npm run check:phrases
+
+      - name: Contrast check (WCAG AA)
+        run: npm run check:contrast
