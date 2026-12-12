@@ -1,0 +1,83 @@
+{
+  "about": "Decision R7-2: Aegis detection rules, one per technique, matched on replica activity events (service, action, kept parameters, caller). Reviewed by the project lead before use. A rule never needs a secret value: parameters are names and flags only.",
+  "version": 1,
+  "rules": [
+    {
+      "id": "D01",
+      "title": "Policy version published and set as default",
+      "technique": "CAN_CREATE_POLICY_VERSION",
+      "severity": "high",
+      "match": { "service": "iam", "action": "CreatePolicyVersion", "params": { "SetAsDefault": "true" } }
+    },
+    {
+      "id": "D02",
+      "title": "User attached a managed policy to itself",
+      "technique": "CAN_ATTACH_USER_POLICY",
+      "severity": "high",
+      "match": { "service": "iam", "action": "AttachUserPolicy", "self": true }
+    },
+    {
+      "id": "D03",
+      "title": "User added an inline policy to itself",
+      "technique": "CAN_PUT_USER_POLICY",
+      "severity": "high",
+      "match": { "service": "iam", "action": "PutUserPolicy", "self": true }
+    },
+    {
+      "id": "D04",
+      "title": "Access key created for another user",
+      "technique": "CAN_CREATE_ACCESS_KEY",
+      "severity": "high",
+      "match": { "service": "iam", "action": "CreateAccessKey", "self": false }
+    },
+    {
+      "id": "D05",
+      "title": "Role assumed by an IAM user",
+      "technique": "CAN_ASSUME",
+      "severity": "medium",
+      "match": { "service": "sts", "action": "AssumeRole", "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D06",
+      "title": "Role trust policy changed",
+      "technique": "CAN_UPDATE_TRUST",
+      "severity": "high",
+      "match": { "service": "iam", "action": "UpdateAssumeRolePolicy", "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D07",
+      "title": "Lambda function created by an IAM user (possible role pass)",
+      "technique": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+      "severity": "medium",
+      "match": { "service": "lambda", "action": "CreateFunction", "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D08",
+      "title": "Lambda function code replaced",
+      "technique": "CAN_EDIT_LAMBDA",
+      "severity": "high",
+      "match": { "service": "lambda", "action": "UpdateFunctionCode", "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D09",
+      "title": "Command sent to an instance through SSM",
+      "technique": "CAN_SEND_COMMAND",
+      "severity": "high",
+      "match": { "service": "ssm", "action": "SendCommand", "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D10",
+      "title": "Secret parameter read with decryption",
+      "technique": "CAN_READ_SECRET",
+      "severity": "medium",
+      "match": { "service": "ssm", "action": "GetParameter", "params": { "WithDecryption": true }, "caller_is_lab_identity": true }
+    },
+    {
+      "id": "D11",
+      "title": "Account summary read by a low-privilege user (privilege check after escalation)",
+      "technique": "canary",
+      "severity": "low",
+      "match": { "service": "iam", "action": "GetAccountSummary", "caller_is_lab_identity": true }
+    }
+  ]
+}

@@ -14,12 +14,14 @@ module "secrets" {
 
 module "network" {
   source       = "../../modules/network"
+  fixes        = var.fixes
   name_prefix  = var.name_prefix
   allowed_cidr = var.allowed_cidr
 }
 
 module "leaked_key" {
   source            = "../../modules/leaked_key"
+  fixes             = var.fixes
   name_prefix       = var.name_prefix
   ssm_parameter_arn = module.secrets.ssm_parameter_arn
   allowed_cidr      = var.allowed_cidr
@@ -27,6 +29,7 @@ module "leaked_key" {
 
 module "storage" {
   source                   = "../../modules/storage"
+  fixes                    = var.fixes
   name_prefix              = var.name_prefix
   allowed_cidr             = var.allowed_cidr
   fake_secret              = module.secrets.values["s3_object"]
@@ -50,6 +53,7 @@ module "compute" {
 
 module "iam_paths" {
   source              = "../../modules/iam_paths"
+  fixes               = var.fixes
   name_prefix         = var.name_prefix
   lambda_function_arn = module.compute.lambda_function_arn
   ec2_instance_id     = module.compute.instance_id

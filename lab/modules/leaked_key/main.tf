@@ -20,7 +20,10 @@ resource "aws_iam_user" "leaked" {
   tags = { "aegis:role" = "leaked", "aegis:logical-id" = "leaked_key/user" }
 }
 
+# Fix switch fix-leaked-user-secret-read (R7-4): the leaked user can no longer read the secret.
 resource "aws_iam_user_policy" "leaked" {
+  count = contains(var.fixes, "fix-leaked-user-secret-read") ? 0 : 1
+
   name = "${var.name_prefix}-leaked-user-policy"
   user = aws_iam_user.leaked.name
   policy = jsonencode({
@@ -36,4 +39,9 @@ resource "aws_iam_user_policy" "leaked" {
 
 resource "aws_iam_access_key" "leaked" {
   user = aws_iam_user.leaked.name
+}
+
+moved {
+  from = aws_iam_user_policy.leaked
+  to   = aws_iam_user_policy.leaked[0]
 }

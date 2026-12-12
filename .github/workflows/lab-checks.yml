@@ -37,6 +37,14 @@ jobs:
         working-directory: lab/envs/emulator
         run: tofu validate
 
+      - name: Init replica target (no backend, no AWS)
+        working-directory: lab/envs/replica-emulator
+        run: tofu init -backend=false -input=false
+
+      - name: Validate replica target
+        working-directory: lab/envs/replica-emulator
+        run: tofu validate
+
       - name: Init real target (no backend, no AWS, no credentials)
         working-directory: lab/envs/real
         run: tofu init -backend=false -input=false

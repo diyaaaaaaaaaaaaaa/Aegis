@@ -58,6 +58,31 @@ Moto keeps everything in memory. If Moto stops while the lab is applied, the
 state lists resources that no longer exist: restart Moto, run `tofu apply`
 again, then destroy.
 
+## The replica (milestone 6, decisions R6-1, R7-1)
+A second Moto server plays the replica: its own account (111122223333, AWS's
+documentation example ID) on port 5001, with activity recording to a
+git-ignored file. Start it in its own window, from the repo root:
+
+```powershell
+$env:MOTO_IAM_LOAD_MANAGED_POLICIES = "true"
+$env:MOTO_ACCOUNT_ID = "111122223333"
+New-Item -ItemType Directory -Force backend\.local\recordings | Out-Null
+$env:MOTO_RECORDER_FILEPATH = "$PWD\backend\.local\recordings\moto_recording.jsonl"
+lab\.venv\Scripts\moto_server -H 127.0.0.1 -p 5001
+```
+
+Recording stays off until Aegis starts it (`python -m aegis recording start`).
+Apply the replica like the lab, in `lab\envs\replica-emulator`, and check it
+with `..\..\.venv\Scripts\python ..\..\tests\check_lab.py --replica`.
+The replica alone gets proof keys (one per starting user); the lab never does.
+
+## Fix switches (decision R7-4)
+`python -m aegis fix-draft ...` writes `fixes.auto.tfvars.json` (git-ignored)
+in an env folder; `tofu plan` then shows exactly what the fix changes. Review
+it before `tofu apply`. Check the result with `check_lab.py --fixes=<ids>`.
+At the end of every session run `python -m aegis fix-reset --env lab` and
+`--env replica`, so the next session starts from the known lab.
+
 ## Destroying it
 ```powershell
 tofu destroy

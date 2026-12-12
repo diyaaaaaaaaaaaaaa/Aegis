@@ -44,3 +44,27 @@ variable "state_passphrase" {
     error_message = "The state passphrase must be at least 16 characters."
   }
 }
+
+variable "fixes" {
+  description = "Fix switches (decision R7-4). Set only by fixes.auto.tfvars.json, which `aegis fix-draft` writes and `aegis fix-reset` removes; reviewed with tofu plan before apply."
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition = alltrue([for f in var.fixes : contains([
+      "fix-createnewpolicyversion",
+      "fix-attachuserpolicy",
+      "fix-putuserpolicy",
+      "fix-createaccesskey",
+      "fix-sts-assumerole",
+      "fix-updateassumerolepolicy",
+      "fix-lambda-passrole-invoke",
+      "fix-lambda-editexistingfunction",
+      "fix-ssm-sendcommand",
+      "fix-leaked-user-secret-read",
+      "fix-public-object",
+      "fix-open-security-group",
+    ], f)])
+    error_message = "Unknown fix ID (see policy/data/fixes.json)."
+  }
+}

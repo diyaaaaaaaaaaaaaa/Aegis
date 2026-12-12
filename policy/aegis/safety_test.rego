@@ -375,3 +375,46 @@ test_unknown_target_kind_cannot_run_proofs if {
 	d := safety.decision with input as i with data.targets as targets
 	denied_with(d, "a1", "target kind staging cannot run proofs")
 }
+
+# ---------------------------------------------------------------- R6-1: the Moto replica
+
+replica_acct := "111122223333"
+
+replica_role := "arn:aws:iam::111122223333:role/aegis-lab-admin-role"
+
+replica_facts := {"account": replica_acct, "region": region, "resources": {replica_role: {"account": replica_acct, "region": "", "tags": lab}}}
+
+replica_assume := object.union(assume, {"resources": [replica_role]})
+
+test_emulator_replica_is_registered_with_its_own_account if {
+	t := data.targets["emulator-replica"]
+	t.kind == "emulator-replica"
+	t.account_id == replica_acct
+	t.account_id != data.targets.emulator.account_id
+	count(safety.conflicts) == 0
+}
+
+test_proof_allowed_in_the_emulator_replica if {
+	i := {"target": "emulator-replica", "kill_switch": false, "facts": replica_facts, "actions": [replica_assume]}
+	d := safety.decision with input as i
+	allowed(d, "a1")
+}
+
+test_lab_facts_under_the_replica_target_denied if {
+	i := object.union(inp([assume]), {"target": "emulator-replica"})
+	d := safety.decision with input as i
+	denied_with(d, "a1", "discovered account is not the account registered")
+}
+
+test_replica_facts_under_the_lab_target_denied if {
+	i := {"target": "emulator", "kill_switch": false, "facts": replica_facts, "actions": [replica_assume]}
+	d := safety.decision with input as i
+	denied_with(d, "a1", "discovered account is not the account registered")
+}
+
+test_replica_account_also_registered_as_real_denies_everything if {
+	targets := object.union(data.targets, {"lab": {"kind": "real", "account_id": replica_acct, "region": region, "aegis_principals": []}})
+	i := {"target": "emulator-replica", "kill_switch": false, "facts": replica_facts, "actions": [replica_assume]}
+	d := safety.decision with input as i with data.targets as targets
+	denied_with(d, "a1", "registered as more than one target kind")
+}

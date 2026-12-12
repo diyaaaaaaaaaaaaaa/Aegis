@@ -1,0 +1,128 @@
+{
+  "fix_catalog": {
+    "about": "Decision R7-4: fix switches in the lab modules. fix-draft picks the fix for a path by its start's logical ID (or kind), writes it into fixes.auto.tfvars.json, and the project lead reviews tofu plan before applying. verify_in_replica: 'reprove' only where the replica permission-checks the deciding step accurately (R6-9), otherwise 'rediscover'.",
+    "version": 1,
+    "fixes": [
+      {
+        "id": "fix-createnewpolicyversion",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/createnewpolicyversion"
+        },
+        "change": "the managed policy that lets the user publish its own policy versions is detached from the user",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-attachuserpolicy",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/attachuserpolicy"
+        },
+        "change": "the user's inline policy granting iam:AttachUserPolicy on itself is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-putuserpolicy",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/putuserpolicy"
+        },
+        "change": "the user's inline policy granting iam:PutUserPolicy on itself is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-createaccesskey",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/createaccesskey"
+        },
+        "change": "the user's inline policy granting iam:CreateAccessKey on the admin user is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-sts-assumerole",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/sts-assumerole"
+        },
+        "change": "the user's inline policy granting sts:AssumeRole on the admin role is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-updateassumerolepolicy",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/updateassumerolepolicy"
+        },
+        "change": "the user's inline policy granting iam:UpdateAssumeRolePolicy on the locked admin role is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "reprove"
+      },
+      {
+        "id": "fix-lambda-passrole-invoke",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/lambda-passrole-invoke"
+        },
+        "change": "the user's inline policy granting iam:PassRole on the admin role and Lambda create/invoke is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-lambda-editexistingfunction",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/lambda-editexistingfunction"
+        },
+        "change": "the user's inline policy granting lambda:UpdateFunctionCode on the privileged function is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-ssm-sendcommand",
+        "module": "iam_paths",
+        "match": {
+          "start_logical_id": "iam_paths/start/ssm-sendcommand"
+        },
+        "change": "the user's inline policy granting ssm:SendCommand on the privileged instance is removed",
+        "expected": "the path from this start user is gone after re-discovery",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-leaked-user-secret-read",
+        "module": "leaked_key",
+        "match": {
+          "start_logical_id": "leaked_key/user"
+        },
+        "change": "the leaked user's inline policy granting ssm:GetParameter on the database password is removed",
+        "expected": "the leaked key no longer reaches the secret",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-public-object",
+        "module": "storage",
+        "match": {
+          "start_kind": "internet"
+        },
+        "change": "the data bucket's public read policy is removed",
+        "expected": "the internet path through the data bucket is gone",
+        "verify_in_replica": "rediscover"
+      },
+      {
+        "id": "fix-open-security-group",
+        "module": "network",
+        "match": {
+          "exposure": "exposed server"
+        },
+        "change": "the security group's all-ports ingress rule is removed",
+        "expected": "the exposed-server finding is gone",
+        "verify_in_replica": "rediscover"
+      }
+    ]
+  }
+}

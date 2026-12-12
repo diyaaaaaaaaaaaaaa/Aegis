@@ -42,7 +42,10 @@ data "aws_iam_policy_document" "public_read_from_ip" {
   }
 }
 
+# Fix switch fix-public-object (R7-4): no public read policy on the data bucket.
 resource "aws_s3_bucket_policy" "data" {
+  count = contains(var.fixes, "fix-public-object") ? 0 : 1
+
   bucket = aws_s3_bucket.data.id
   policy = data.aws_iam_policy_document.public_read_from_ip.json
 }
@@ -71,4 +74,9 @@ resource "aws_s3_object" "deploy_script" {
   ))
 
   tags = { "aegis:secret" = "s3_object" }
+}
+
+moved {
+  from = aws_s3_bucket_policy.data
+  to   = aws_s3_bucket_policy.data[0]
 }

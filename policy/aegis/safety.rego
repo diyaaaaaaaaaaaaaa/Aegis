@@ -30,7 +30,8 @@ kinds_of(acct) := {t.kind | some t in data.targets; t.account_id == acct}
 
 conflicts := {acct | some acct in accounts; count(kinds_of(acct)) > 1}
 
-proof_kinds := {"replica", "emulator"}
+# emulator-replica: the second Moto server that plays the replica (decision R6-1).
+proof_kinds := {"replica", "emulator", "emulator-replica"}
 
 # ---------------------------------------------------------------- catalog helpers
 

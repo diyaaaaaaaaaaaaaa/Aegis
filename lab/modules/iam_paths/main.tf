@@ -188,8 +188,9 @@ resource "aws_iam_user" "start" {
   tags = { "aegis:path" = each.key, "aegis:role" = "start", "aegis:logical-id" = "iam_paths/start/${each.key}" }
 }
 
+# Fix switch fix-<path id> (R7-4): the start user loses its vulnerable permission.
 resource "aws_iam_user_policy" "start" {
-  for_each = local.inline_policies
+  for_each = { for p, doc in local.inline_policies : p => doc if !contains(var.fixes, "fix-${p}") }
 
   name   = "${var.name_prefix}-${each.key}-policy"
   user   = aws_iam_user.start[each.key].name
@@ -207,7 +208,39 @@ resource "aws_iam_policy" "cnpv" {
   tags = { "aegis:path" = "createnewpolicyversion", "aegis:logical-id" = "iam_paths/cnpv_policy" }
 }
 
+# Fix switch fix-createnewpolicyversion: the policy is no longer attached to the user.
 resource "aws_iam_user_policy_attachment" "cnpv" {
+  count = contains(var.fixes, "fix-createnewpolicyversion") ? 0 : 1
+
   user       = aws_iam_user.start["createnewpolicyversion"].name
   policy_arn = aws_iam_policy.cnpv.arn
+}
+
+# ---------- Canary policy (proof catalog: policy_logical_id) ----------
+
+# Harmless policy that proofs attach to show "this identity can grant itself
+# permissions": it allows only iam:GetAccountSummary. Attached to nothing, so
+# it creates no path of its own.
+resource "aws_iam_policy" "canary" {
+  name = "${var.name_prefix}-canary-policy"
+  policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "iam:GetAccountSummary", Resource = "*" }]
+  })
+  tags = { "aegis:logical-id" = "iam_paths/canary_policy" }
+}
+
+# ---------- Proof keys (replica only, decision R6-3) ----------
+
+# One key per starting user so Aegis can act as that user during an executed
+# proof. Created only when create_proof_keys is true (the replica env).
+resource "aws_iam_access_key" "proof" {
+  for_each = var.create_proof_keys ? local.user_name : {}
+
+  user = aws_iam_user.start[each.key].name
+}
+
+moved {
+  from = aws_iam_user_policy_attachment.cnpv
+  to   = aws_iam_user_policy_attachment.cnpv[0]
 }

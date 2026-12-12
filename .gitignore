@@ -36,3 +36,7 @@ policy/local/
 dashboard/node_modules/
 dashboard/dist/
 dashboard/public/data/
+
+# Fix switches drafted by `aegis fix-draft` (decision R7-8): auto-loaded by
+# tofu, so never committed and reset at the end of every loop session.
+lab/envs/*/fixes.auto.tfvars.json

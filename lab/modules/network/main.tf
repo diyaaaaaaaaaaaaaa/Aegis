@@ -54,7 +54,10 @@ resource "aws_security_group" "wide_open" {
   tags = { "aegis:misconfig" = "open_network", "aegis:logical-id" = "network/wide_open_sg" }
 }
 
+# Fix switch fix-open-security-group (R7-4): the all-ports ingress rule is removed.
 resource "aws_vpc_security_group_ingress_rule" "all_from_our_ip" {
+  count = contains(var.fixes, "fix-open-security-group") ? 0 : 1
+
   security_group_id = aws_security_group.wide_open.id
   description       = "All ports and protocols from our IP"
   ip_protocol       = "-1"
@@ -66,4 +69,9 @@ resource "aws_vpc_security_group_egress_rule" "all_out" {
   description       = "All outbound"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
+}
+
+moved {
+  from = aws_vpc_security_group_ingress_rule.all_from_our_ip
+  to   = aws_vpc_security_group_ingress_rule.all_from_our_ip[0]
 }

@@ -4,6 +4,11 @@ Usage (from the repo root, with Moto running on 127.0.0.1:5000):
     lab\\.venv\\Scripts\\python lab\\tests\\check_lab.py           # after apply
     lab\\.venv\\Scripts\\python lab\\tests\\check_lab.py --empty   # after destroy
 
+Add --fixes=<id>,<id> after applying fix switches (decision R7-4): each named
+weakness must be gone and every other one still present.
+Add --replica to check the replica instead (Moto on 127.0.0.1:5001,
+account 111122223333, decision R6-1); it also checks the proof keys.
+
 Talks ONLY to the local emulator: the endpoint is fixed to localhost and
 the credentials are Moto's dummy values.
 """
@@ -18,7 +23,10 @@ from botocore.config import Config
 
 # 127.0.0.1, not "localhost": on Windows "localhost" tries IPv6 first and
 # Moto listens on IPv4 only, which made every request wait ~2 s.
-ENDPOINT = "http://127.0.0.1:5000"
+REPLICA = "--replica" in sys.argv[1:]
+ENDPOINT = "http://127.0.0.1:5001" if REPLICA else "http://127.0.0.1:5000"
+ACCOUNT = "111122223333" if REPLICA else "123456789012"
+FIXES: set[str] = set()  # set from --fixes in main()
 REGION = "ap-south-1"
 PREFIX = "aegis-lab"
 
@@ -121,6 +129,10 @@ def lab_resources():
 
 
 def check_built():
+    # 0. Talking to the expected account (lab 123456789012, replica 111122223333).
+    acct = client("sts").get_caller_identity()["Account"]
+    check(f"account is {ACCOUNT}", acct == ACCOUNT, acct)
+
     # 1. IAM paths: start user exists, tagged, holds the vulnerable action.
     for p in PATH_IDS:
         user = f"{PREFIX}-{p}-user"
@@ -132,7 +144,14 @@ def check_built():
         tags = tags_of(iam.list_user_tags(UserName=user)["Tags"])
         check(f"path {p}: start user tagged", tags.get("aegis:path") == p and tags.get("aegis:lab") == "true", str(tags))
         acts = user_actions(user)
-        check(f"path {p}: has {PATH_ACTION[p]}", PATH_ACTION[p] in acts, str(sorted(acts)))
+        if f"fix-{p}" in FIXES:
+            check(f"path {p}: FIXED, {PATH_ACTION[p]} removed", PATH_ACTION[p] not in acts, str(sorted(acts)))
+        else:
+            check(f"path {p}: has {PATH_ACTION[p]}", PATH_ACTION[p] in acts, str(sorted(acts)))
+        # Proof keys exist only in the replica (R6-3); the lab's start users have none.
+        nkeys = len(iam.list_access_keys(UserName=user)["AccessKeyMetadata"])
+        want = 1 if REPLICA else 0
+        check(f"path {p}: {want} proof key(s)", nkeys == want, f"{nkeys} keys")
 
     # 2. Targets have admin rights.
     admin = "arn:aws:iam::aws:policy/AdministratorAccess"
@@ -173,12 +192,15 @@ def check_built():
         ltags, keys, pols, attached = {}, [], [], []
     check("leaked user: exists, tagged aegis:role=leaked", ltags.get("aegis:role") == "leaked")
     check("leaked user: exactly 1 access key", len(keys) == 1, f"{len(keys)} keys")
+    if "fix-leaked-user-secret-read" in FIXES:
+        check("leaked user: FIXED, no permission left", not pols and not attached, str(pols))
     doc = iam.get_user_policy(UserName=leaked, PolicyName=pols[0])["PolicyDocument"] if pols else {}
     doc = json.loads(doc) if isinstance(doc, str) else doc
     stmts = doc.get("Statement", [])
     st0 = stmts[0] if stmts else {}
     check(
         "leaked user: only ssm:GetParameter, only from our IP",
+        "fix-leaked-user-secret-read" in FIXES or
         len(pols) == 1
         and not attached
         and len(stmts) == 1
@@ -214,22 +236,34 @@ def check_built():
         check("importance: data bucket is crown_jewel", btags.get("aegis:importance") == "crown_jewel")
 
     # 4. Public storage, restricted to our IP.
-    pol = json.loads(s3.get_bucket_policy(Bucket=bucket)["Policy"]) if bucket else {}
+    try:
+        pol = json.loads(s3.get_bucket_policy(Bucket=bucket)["Policy"]) if bucket else {}
+    except s3.exceptions.ClientError:
+        pol = {}
     st = (pol.get("Statement") or [{}])[0]
-    check(
-        "misconfig: bucket policy public but IP-restricted",
-        st.get("Principal") in ("*", {"AWS": "*"}) and "aws:SourceIp" in json.dumps(st.get("Condition", {})),
-        json.dumps(st),
-    )
+    if "fix-public-object" in FIXES:
+        check("misconfig: FIXED, no bucket policy", not pol, json.dumps(st))
+    else:
+        check(
+            "misconfig: bucket policy public but IP-restricted",
+            st.get("Principal") in ("*", {"AWS": "*"}) and "aws:SourceIp" in json.dumps(st.get("Condition", {})),
+            json.dumps(st),
+        )
 
     # 5. Open network, restricted to our IP.
     sgs = ec2.describe_security_groups(Filters=[{"Name": "group-name", "Values": [f"{PREFIX}-wide-open-sg"]}])["SecurityGroups"]
     perms = sgs[0]["IpPermissions"] if sgs else []
-    check(
-        "misconfig: security group all ports from one /32",
-        any(p.get("IpProtocol") == "-1" and any(r["CidrIp"].endswith("/32") for r in p.get("IpRanges", [])) for p in perms),
-        json.dumps(perms),
-    )
+    if "fix-open-security-group" in FIXES:
+        check("misconfig: FIXED, no ingress rule", not perms, json.dumps(perms))
+    else:
+        check(
+            "misconfig: security group all ports from one /32",
+            any(
+                p.get("IpProtocol") == "-1" and any(r["CidrIp"].endswith("/32") for r in p.get("IpRanges", []))
+                for p in perms
+            ),
+            json.dumps(perms),
+        )
 
     # 6. Weak logging.
     trails = ct.describe_trails(trailNameList=[f"{PREFIX}-trail"])["trailList"]
@@ -249,7 +283,10 @@ def check_empty():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--empty", action="store_true", help="check that no lab resources remain")
+    ap.add_argument("--replica", action="store_true", help="check the replica (127.0.0.1:5001) instead of the lab")
+    ap.add_argument("--fixes", default="", help="comma-separated fix IDs applied (their weakness must be gone)")
     args = ap.parse_args()
+    FIXES.update(f for f in args.fixes.split(",") if f)
     check_empty() if args.empty else check_built()
     passed = sum(results)
     print(f"\n{passed}/{len(results)} checks passed")
