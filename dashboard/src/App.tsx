@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { fmtTime, loadData } from "./data";
 import { Evidence } from "./tabs/Evidence";
+import { Detection } from "./tabs/Detection";
 import { Exposures } from "./tabs/Exposures";
+import { Fixes } from "./tabs/Fixes";
 import { Overview } from "./tabs/Overview";
 import { Paths } from "./tabs/Paths";
+import { Proofs } from "./tabs/Proofs";
 import { Safety } from "./tabs/Safety";
 import type { Data } from "./types";
 
-const TABS = ["Overview", "Attack paths", "Exposures", "Safety", "Evidence"] as const;
-type Tab = (typeof TABS)[number];
+const BASE_TABS = ["Overview", "Attack paths", "Exposures", "Safety"] as const;
+const LOOP_TABS = ["Proofs", "Detection", "Fixes"] as const;
+type Tab = (typeof BASE_TABS)[number] | (typeof LOOP_TABS)[number] | "Evidence";
 
 export function App() {
   const [data, setData] = useState<Data | null>(null);
@@ -36,7 +40,7 @@ export function App() {
       </header>
 
       <nav className="tabs" role="tablist">
-        {TABS.map((t) => (
+        {[...BASE_TABS, ...(data?.loop ? LOOP_TABS : []), "Evidence" as const].map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {t}
             {data && t === "Attack paths" ? ` (${data.paths.counts.paths})` : ""}
@@ -61,6 +65,9 @@ export function App() {
           {tab === "Exposures" && <Exposures doc={data.paths} />}
           {tab === "Safety" && <Safety plans={data.plans} paths={data.paths} />}
           {tab === "Evidence" && <Evidence ledger={data.ledger} />}
+          {tab === "Proofs" && data.loop && <Proofs loop={data.loop} paths={data.paths} />}
+          {tab === "Detection" && data.loop && <Detection loop={data.loop} />}
+          {tab === "Fixes" && data.loop && <Fixes loop={data.loop} paths={data.paths} />}
         </main>
       )}
       </div>

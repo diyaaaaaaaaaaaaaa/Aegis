@@ -24,6 +24,15 @@ function Invoke-Aegis([string[]]$aegisArgs) {
     if ($LASTEXITCODE -ne 0) { throw "aegis $($aegisArgs -join ' ') failed (exit $LASTEXITCODE)" }
 }
 
+Write-Step "Checking for fix switches left from a session (decision R7-8)"
+$fixFiles = Get-ChildItem (Join-Path $repo "lab\envs") -Recurse -Filter "fixes.auto.tfvars.json" -ErrorAction SilentlyContinue
+if ($fixFiles) {
+    Write-Host "A fixes.auto.tfvars.json is present ($($fixFiles.Directory.Name -join ', ')): the lab may not be in its known state." -ForegroundColor Red
+    Write-Host "Run: backend\.venv\Scripts\python -m aegis fix-reset --env lab  (and/or --env replica), then re-apply." -ForegroundColor Red
+    exit 1
+}
+Write-Host "none"
+
 Write-Step "Checking the lab endpoint (127.0.0.1:5000)"
 $probe = New-Object Net.Sockets.TcpClient
 try { $probe.Connect("127.0.0.1", 5000) } catch {

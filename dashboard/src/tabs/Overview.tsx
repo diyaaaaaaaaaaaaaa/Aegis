@@ -28,6 +28,14 @@ export function Overview({ data }: { data: Data }) {
   );
   const services = Object.entries(run.services);
   const complete = services.filter(([, ok]) => ok).length;
+  const loop = data.loop;
+  const done = [...DONE];
+  if (loop && loop.proofs.length > 0 && loop.proofs.every((p) => p.cleanup_verified)) {
+    done.push("Replica proofs with verified cleanup");
+  }
+  if (loop?.detection && loop.fixes.some((f) => f.stage === "verified-lab" && /gone/.test(f.result))) {
+    done.push("Detection rules and a verified fix loop");
+  }
   const top = paths.paths.filter((p) => p.ssvc.decision === "act" || p.ssvc.decision === "attend").length;
 
   return (
@@ -82,6 +90,15 @@ export function Overview({ data }: { data: Data }) {
           </div>
           <div className="sub">{ledger.entries} signed entries</div>
         </div>
+        {loop?.detection && (
+          <div className="tile">
+            <div className="label">Proofs detected</div>
+            <div className="value">
+              {loop.detection.coverage === null ? "—" : `${Math.round(loop.detection.coverage * 100)}%`}
+            </div>
+            <div className="sub">{loop.proofs.length} proofs run in the replica</div>
+          </div>
+        )}
       </div>
 
       <div className="card">
@@ -108,7 +125,7 @@ export function Overview({ data }: { data: Data }) {
 
       <h2>Built so far</h2>
       <div className="milestones">
-        {DONE.map((m, i) => (
+        {done.map((m, i) => (
           <span className="milestone" key={m}>
             <span className="n">{i + 1}</span>
             <span>

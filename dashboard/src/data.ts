@@ -11,7 +11,10 @@ export async function loadData(): Promise<Data> {
     }),
   );
   const [run, paths, plans, ledger] = docs;
-  return { run, paths, plans, ledger };
+  // loop.json is present only when a replica run was exported with the lab run.
+  const lr = await fetch(`${import.meta.env.BASE_URL}data/loop.json`, { cache: "no-store" });
+  const loop = lr.ok && (lr.headers.get("content-type") ?? "").includes("json") ? await lr.json() : null;
+  return { run, paths, plans, ledger, loop };
 }
 
 export const fmtTime = (iso: string) =>

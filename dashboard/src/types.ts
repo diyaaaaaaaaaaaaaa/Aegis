@@ -139,4 +139,69 @@ export interface Data {
   paths: PathsDoc;
   plans: PlansDoc;
   ledger: LedgerDoc;
+  loop: LoopDoc | null;
+}
+
+// ---------------------------------------------------------------- red-blue loop (loop.json)
+
+export interface LoopStep {
+  operation: string;
+  purpose: string;
+  outcome: string;
+  checked: boolean;
+  detail: string;
+}
+
+export interface LoopProof {
+  plan_id: string;
+  path_id: string;
+  logical_path_id: string | null;
+  rule: string;
+  actor: string;
+  demonstrated: boolean;
+  cleanup_verified: boolean;
+  notes: string[];
+  steps: LoopStep[];
+  cleanup: { operation: string; outcome: string }[];
+}
+
+export interface LoopAlert {
+  rule: string;
+  title: string;
+  technique: string;
+  severity: string;
+  caller: string;
+  event_time: string;
+}
+
+export interface LoopDetection {
+  proofs: number;
+  events: number;
+  alerts: number;
+  coverage: number | null;
+  per_proof: { plan_id: string; rule: string; detected: boolean }[];
+  false_alarms: number;
+  baseline_events: number;
+  time_to_detect_s: { median: number | null; max: number | null; samples: number };
+  cleanup_verified: number | null;
+  rules_version: number;
+}
+
+export interface LoopFix {
+  stage: string;
+  env: string;
+  fix_ids: string[];
+  logical_path_id: string | null;
+  result: string;
+  time: string;
+}
+
+export interface LoopDoc {
+  replica_account_id: string;
+  replica_run_id: string;
+  fidelity: { matched: string[] | null; lab_only: string[] | null; replica_only: string[] | null; pass_rate: number | null };
+  proofs: LoopProof[];
+  detection: LoopDetection | null;
+  alerts: LoopAlert[];
+  fixes: LoopFix[];
 }
