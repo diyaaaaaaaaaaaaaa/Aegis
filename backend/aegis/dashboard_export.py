@@ -7,6 +7,8 @@ Writes four small JSON files from one run:
   paths.json    ranked attack paths and exposures (paths/report.py)
   plans.json    dry-run proof plans with OPA's decisions; params dropped
   ledger.json   ledger verified yes/no and counts only, never entries
+  loop.json     (with a replica run) fidelity, executed proofs, detection
+                metrics and alerts, and the fix stages from the ledger
 
 Emulator runs only for now. Everything goes through a field allow-list and
 two scans before anything is written: privacy (no IPs, key IDs,
@@ -29,6 +31,7 @@ REPO_DIR = Path(__file__).resolve().parents[2]
 BANNED_FILE = REPO_DIR / "dashboard" / "banned-phrases.json"
 OUT_DIR = REPO_DIR / "dashboard" / "public" / "data"
 EMULATOR_ACCOUNT = "123456789012"
+REPLICA_ACCOUNT = "111122223333"
 
 FINGERPRINT_RE = re.compile(r"hmac-sha256:[0-9a-f]{8,}")
 # Kept for the internal record only; the dashboard never shows these fields.
@@ -127,7 +130,71 @@ def ledger_doc(result: ledger.VerifyResult) -> dict:
     return {"verified": result.ok, "problems": len(result.problems), **ledger.stats(result.entries)}
 
 
-def build(run_dir: Path, verify: ledger.VerifyResult, phrases: list[str]) -> dict[str, Any]:
+STEP_FIELDS = ("operation", "purpose", "outcome", "checked", "detail")
+PROOF_FIELDS = (
+    "plan_id",
+    "path_id",
+    "logical_path_id",
+    "rule",
+    "actor",
+    "demonstrated",
+    "cleanup_verified",
+    "notes",
+)
+ALERT_FIELDS = ("rule", "title", "technique", "severity", "caller", "event_time")
+METRIC_FIELDS = (
+    "proofs",
+    "events",
+    "alerts",
+    "coverage",
+    "per_proof",
+    "false_alarms",
+    "baseline_events",
+    "time_to_detect_s",
+    "cleanup_verified",
+    "rules_version",
+)
+FIX_FIELDS = ("stage", "env", "fix_ids", "logical_path_id", "result")
+
+
+def _read(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def loop_doc(replica_dir: Path, verify: ledger.VerifyResult) -> dict:
+    snap = json.loads((replica_dir / "snapshot.json").read_text(encoding="utf-8"))
+    if snap.get("target") != "emulator-replica" or snap.get("account_id") != REPLICA_ACCOUNT:
+        raise ExportError("the replica run must come from the emulator-replica target")
+    fid = _read(replica_dir / "fidelity.json") or {}
+    proofs = (_read(replica_dir / "proofs.json") or {}).get("proofs", [])
+    det = _read(replica_dir / "detection.json") or {}
+    alerts = (_read(replica_dir / "alerts.json") or {}).get("alerts", [])
+    fixes = [
+        {k: e["data"].get(k) for k in FIX_FIELDS} | {"time": e["time"]}
+        for e in verify.entries
+        if e["kind"] == "fix"
+    ]
+    return {
+        "replica_account_id": snap["account_id"],
+        "replica_run_id": snap["run_id"],
+        "fidelity": {k: fid.get(k) for k in ("matched", "lab_only", "replica_only", "pass_rate")},
+        "proofs": [
+            {k: p.get(k) for k in PROOF_FIELDS}
+            | {
+                "steps": [{k: st.get(k) for k in STEP_FIELDS} for st in p.get("steps", [])],
+                "cleanup": [{k: st.get(k) for k in ("operation", "outcome")} for st in p.get("cleanup", [])],
+            }
+            for p in proofs
+        ],
+        "detection": {k: det.get(k) for k in METRIC_FIELDS} if det else None,
+        "alerts": [{k: a.get(k) for k in ALERT_FIELDS} for a in alerts],
+        "fixes": fixes,
+    }
+
+
+def build(
+    run_dir: Path, verify: ledger.VerifyResult, phrases: list[str], replica_dir: Path | None = None
+) -> dict[str, Any]:
     snapshot = json.loads((run_dir / "snapshot.json").read_text(encoding="utf-8"))
     if snapshot.get("target") != "emulator" or snapshot.get("account_id") != EMULATOR_ACCOUNT:
         raise ExportError("only emulator runs can be exported to the dashboard for now")
@@ -140,6 +207,8 @@ def build(run_dir: Path, verify: ledger.VerifyResult, phrases: list[str]) -> dic
         "plans": plans_doc(json.loads(plans_file.read_text(encoding="utf-8"))),
         "ledger": ledger_doc(verify),
     }
+    if replica_dir is not None:
+        files["loop"] = loop_doc(replica_dir, verify)
     problems = scan(files, phrases)
     if problems:
         raise ExportError("export refused, nothing written:\n  " + "\n  ".join(problems))
@@ -149,6 +218,8 @@ def build(run_dir: Path, verify: ledger.VerifyResult, phrases: list[str]) -> dic
 def write(files: dict[str, Any], out_dir: Path | None = None) -> list[Path]:
     out_dir = out_dir or OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
+    if "loop" not in files:
+        (out_dir / "loop.json").unlink(missing_ok=True)  # no stale loop from an earlier export
     written = []
     for name, doc in files.items():
         p = out_dir / f"{name}.json"

@@ -176,3 +176,117 @@ def test_cli_writes_data(run, verified, tmp_path, monkeypatch, capsys):
     assert cli.main(["export-dashboard", run.name, "--out", str(out)]) == 0
     assert (out / "paths.json").is_file()
     assert "written" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- R7-6: the red-blue loop
+
+
+@pytest.fixture
+def replica(tmp_path):
+    text = FIXTURE.read_text(encoding="utf-8").replace(ACCT, dx.REPLICA_ACCOUNT)
+    snap = json.loads(text) | {"target": "emulator-replica", "run_id": "20261211T000009Z"}
+    d = tmp_path / "runs" / snap["run_id"]
+    d.mkdir(parents=True)
+    (d / "snapshot.json").write_text(json.dumps(snap), encoding="utf-8")
+    proof = {
+        "plan_id": "p-1",
+        "path_id": "p-1",
+        "logical_path_id": "lp-1",
+        "rule": "CAN_UPDATE_TRUST",
+        "actor": "aegis-lab-updateassumerolepolicy-user",
+        "demonstrated": True,
+        "cleanup_verified": True,
+        "success_rule": "x",
+        "differences": [],
+        "notes": [],
+        "steps": [
+            {
+                "action_id": "a",
+                "operation": "sts:AssumeRole",
+                "purpose": "prove",
+                "outcome": "ok",
+                "checked": True,
+                "detail": "temporary credentials received (kept in memory only)",
+            }
+        ],
+        "cleanup": [
+            {
+                "action_id": "r",
+                "operation": "iam:UpdateAssumeRolePolicy",
+                "purpose": "cleanup",
+                "outcome": "ok",
+                "checked": True,
+                "detail": "",
+            }
+        ],
+    }
+    (d / "proofs.json").write_text(
+        json.dumps({"run_id": "x", "target": "emulator-replica", "proofs": [proof]})
+    )
+    (d / "fidelity.json").write_text(
+        json.dumps(
+            {
+                "matched": ["lp-1"],
+                "lab_only": [],
+                "replica_only": [],
+                "pass_rate": 1.0,
+                "target": "emulator-replica",
+            }
+        )
+    )
+    (d / "detection.json").write_text(
+        json.dumps(
+            {
+                "proofs": 1,
+                "events": 9,
+                "alerts": 1,
+                "coverage": 1.0,
+                "per_proof": [],
+                "false_alarms": 0,
+                "baseline_events": 8,
+                "time_to_detect_s": {"median": 2.0, "max": 2.0, "samples": 1},
+                "cleanup_verified": 1.0,
+                "rules_version": 1,
+                "target": "emulator-replica",
+                "detection_sha256": "x" * 64,
+            }
+        )
+    )
+    (d / "alerts.json").write_text(
+        json.dumps(
+            {
+                "alerts": [
+                    {
+                        "rule": "D06",
+                        "title": "Role trust policy changed",
+                        "technique": "CAN_UPDATE_TRUST",
+                        "severity": "high",
+                        "event": 3,
+                        "event_time": "2026-12-11T10:15:00Z",
+                        "caller": "aegis-lab-updateassumerolepolicy-user",
+                    }
+                ]
+            }
+        )
+    )
+    return d
+
+
+def test_loop_export_is_allow_listed_and_scanned(run, replica, verified, tmp_path):
+    files = dx.build(run, verified, dx.banned_phrases(), replica)
+    loop = files["loop"]
+    assert loop["fidelity"]["pass_rate"] == 1.0 and loop["detection"]["coverage"] == 1.0
+    assert "target" not in loop["detection"] and "detection_sha256" not in loop["detection"]
+    assert set(loop["proofs"][0]) >= {"steps", "cleanup", "demonstrated", "cleanup_verified"}
+    assert "success_rule" not in loop["proofs"][0] and "action_id" not in loop["proofs"][0]["steps"][0]
+    assert "event" not in loop["alerts"][0] and dx.scan(files, dx.banned_phrases()) == []
+    out = tmp_path / "out"
+    dx.write(files, out)
+    assert (out / "loop.json").exists()
+    dx.write({k: v for k, v in files.items() if k != "loop"}, out)
+    assert not (out / "loop.json").exists()  # no stale loop
+
+
+def test_loop_needs_a_replica_run(run, verified):
+    with pytest.raises(dx.ExportError, match="emulator-replica"):
+        dx.build(run, verified, dx.banned_phrases(), run)

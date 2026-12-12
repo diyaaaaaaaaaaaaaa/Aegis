@@ -96,6 +96,18 @@ def cmd_discover(args: argparse.Namespace) -> int:
     except (TargetError, sec.KeyMissingError, ledger.LedgerError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 1
+    from aegis import cli_fixes
+
+    cli_fixes.warn_if_active(target.name)
+    if target.kind == "emulator-replica":
+        # R6-7: an interrupted proof is recovered before the replica is read.
+        from aegis import cli_proofs
+
+        try:
+            cli_proofs.preflight(cli_proofs.replica_env(key), allow_dirty=True)
+        except Exception as exc:  # noqa: BLE001 - reported, nothing read
+            print(f"discovery stopped: replica recovery failed: {exc}", file=sys.stderr)
+            return 1
     run_id = new_run_id(RUNS_DIR)
     g = gate.discovery_gate(target.name)
     # The gate entry names the run but doesn't protect it: retention must still work.
@@ -384,7 +396,8 @@ def cmd_export_dashboard(args: argparse.Namespace) -> int:
     run_dir = _run_dir(args.run_id)
     try:
         verify = ledger.verify(runs_dir=RUNS_DIR)
-        files = dx.build(run_dir, verify, dx.banned_phrases())
+        rep = _run_dir(args.replica_run) if args.replica_run else None
+        files = dx.build(run_dir, verify, dx.banned_phrases(), rep)
     except (ledger.LedgerError, dx.ExportError) as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -451,10 +464,16 @@ def main(argv: list[str] | None = None) -> int:
     ex = sub.add_parser("export-dashboard", help="write the local dashboard's data from an emulator run")
     ex.add_argument("run_id")
     ex.add_argument("--out", help="output folder (default: dashboard/public/data)")
+    ex.add_argument(
+        "--replica-run", help="add the red-blue loop (proofs, detection, fixes) from a replica run"
+    )
     ex.set_defaults(fn=cmd_export_dashboard)
-    from aegis import cli_real
+    from aegis import cli_blue, cli_fixes, cli_proofs, cli_real
 
     cli_real.add_parsers(sub)
+    cli_proofs.add_parsers(sub)
+    cli_blue.add_parsers(sub)
+    cli_fixes.add_parsers(sub)
     args = ap.parse_args(argv)
     return args.fn(args)
 

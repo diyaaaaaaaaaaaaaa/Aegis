@@ -43,6 +43,36 @@ KINDS: dict[str, set[str]] = {
     "key_gate": {"run_id", "target", "passed", "checks"},
     "checks": {"run_id", "target", "counts", "checks_sha256"},
     "account_check": {"target", "passed", "checks"},
+    # Milestone 6 (decisions R6-4, R6-5, R6-7)
+    "fidelity": {"lab_run", "replica_run", "target", "matched", "lab_only", "replica_only", "pass_rate"},
+    "proof_run": {
+        "run_id",
+        "target",
+        "plan_id",
+        "logical_path_id",
+        "rule",
+        "demonstrated",
+        "cleanup_verified",
+        "checked_steps",
+        "unchecked_steps",
+        "differences",
+        "proofs_sha256",
+    },
+    "proof_recovery": {"run_id", "target", "plan_id", "restored", "differences", "dirty"},
+    # Milestone 7 (decisions R7-3, R7-5, R7-8)
+    "detection": {
+        "run_id",
+        "target",
+        "rules_version",
+        "events",
+        "alerts",
+        "coverage",
+        "false_alarms",
+        "ttd_median_s",
+        "cleanup_verified",
+        "detection_sha256",
+    },
+    "fix": {"stage", "env", "fix_ids", "run_id", "logical_path_id", "result"},
 }
 FORBIDDEN_KEYS = {
     "value",

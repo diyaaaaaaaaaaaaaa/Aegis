@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -52,7 +52,17 @@ class Target:
     account_id: str | None = None
 
 
-TARGETS = {"emulator": Target(name="emulator", endpoint="http://127.0.0.1:5000", region="ap-south-1")}
+TARGETS = {
+    "emulator": Target(name="emulator", endpoint="http://127.0.0.1:5000", region="ap-south-1"),
+    # The second Moto server that plays the replica (decision R6-1).
+    "emulator-replica": Target(
+        name="emulator-replica",
+        endpoint="http://127.0.0.1:5001",
+        region="ap-south-1",
+        kind="emulator-replica",
+        account_id="111122223333",
+    ),
+}
 
 
 class TargetError(ValueError):
@@ -78,10 +88,10 @@ def get_target(name: str, endpoint: str | None = None, registry: Path | None = N
             raise TargetError("the real target never takes an endpoint override")
         return _registered_real(name, registry)
     if name not in TARGETS:
-        raise TargetError(f"unknown target {name!r}; known: emulator, real")
+        raise TargetError(f"unknown target {name!r}; known: {', '.join([*TARGETS, 'real'])}")
     target = TARGETS[name]
     if endpoint is not None:
-        target = Target(name=target.name, endpoint=endpoint, region=target.region)
+        target = replace(target, endpoint=endpoint)
     if not EMULATOR_ENDPOINT_RE.match(target.endpoint or ""):
         raise TargetError("the emulator endpoint must be http://127.0.0.1:<port>")
     return target

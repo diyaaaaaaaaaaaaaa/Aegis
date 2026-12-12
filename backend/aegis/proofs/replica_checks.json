@@ -1,0 +1,58 @@
+{
+  "about": "Decision R6-9: the calls Moto 5.2.5 permission-checks ACCURATELY (spikes 1-3, 2026-12-11). Only these run with checks on; every other proof call runs with checks off for that one call and is recorded as not permission-checked by the replica. Change only with a new spike and a logged decision.",
+  "accurate": [
+    {
+      "operation": "sts:AssumeRole",
+      "why": "Moto resolves the role ARN and checks the trust policy; it wrongly denies when the trust names the account root, and crashes (HTTP 500) when the trust has a service principal statement (spike 3)",
+      "unless": [
+        "trust_names_account_root",
+        "trust_has_service_principal"
+      ]
+    },
+    {
+      "operation": "sts:GetCallerIdentity",
+      "why": "needs no permission in AWS either"
+    },
+    {
+      "operation": "iam:UpdateAssumeRolePolicy",
+      "why": "role-named call: Moto resolves the role ARN"
+    },
+    {
+      "operation": "iam:GetRole",
+      "why": "role-named call: Moto resolves the role ARN"
+    },
+    {
+      "operation": "iam:GetAccountSummary",
+      "why": "has no resource in AWS either ('*')"
+    },
+    {
+      "operation": "ssm:GetCommandInvocation",
+      "why": "lab policy grants it on '*'"
+    },
+    {
+      "operation": "s3:GetObject",
+      "why": "Moto checks the object ARN, and refuses other keys"
+    }
+  ],
+  "not_accurate": {
+    "wrongly_refused": [
+      "iam:CreatePolicyVersion",
+      "iam:AttachUserPolicy",
+      "iam:PutUserPolicy",
+      "iam:CreateAccessKey",
+      "lambda:UpdateFunctionCode",
+      "ssm:SendCommand",
+      "ssm:GetParameter"
+    ],
+    "wrongly_allowed": [
+      "lambda:CreateFunction without iam:PassRole"
+    ],
+    "signature_errors": [
+      "lambda:GetFunction",
+      "lambda:InvokeFunction"
+    ],
+    "server_errors": [
+      "sts:AssumeRole on a role whose trust policy has a service principal statement (TypeError in Moto's trust check)"
+    ]
+  }
+}
