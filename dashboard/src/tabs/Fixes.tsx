@@ -2,13 +2,14 @@ import type { LoopDoc, PathsDoc } from "../types";
 
 const STAGE: Record<string, string> = {
   drafted: "Drafted",
-  "verified-replica": "Checked in the replica",
-  "verified-lab": "Checked in the lab",
+  "verified-replica": "Verified in the replica",
+  "verified-lab": "Verified in the lab",
   reset: "Fix switches reset",
 };
 
+// Only the two PASS results of fix-verify; "inconclusive" or "still ..." never count.
 function passed(result: string) {
-  return /gone|refused/.test(result);
+  return result.startsWith("path gone") || result.startsWith("re-proof refused by the replica");
 }
 
 export function Fixes({ loop, paths }: { loop: LoopDoc; paths: PathsDoc }) {

@@ -1,0 +1,49 @@
+{
+  "account_id": "123456789012",
+  "finished_at": "2026-12-11T12:27:36Z",
+  "region": "ap-south-1",
+  "resources": {
+    "cloudtrail": {
+      "trails": 1
+    },
+    "ec2": {
+      "instances": 1,
+      "internet_gateways": 1,
+      "network_acls": 2,
+      "network_interfaces": 1,
+      "route_tables": 3,
+      "security_groups": 3,
+      "subnets": 4,
+      "vpcs": 2
+    },
+    "iam": {
+      "groups": 0,
+      "instance_profiles": 1,
+      "policies": 4,
+      "roles": 5,
+      "users": 11
+    },
+    "lambda": {
+      "functions": 1
+    },
+    "s3": {
+      "buckets": 2
+    },
+    "ssm": {
+      "parameters": 1
+    }
+  },
+  "run_id": "20261211T122733Z",
+  "services": {
+    "cloudtrail": true,
+    "ec2": true,
+    "iam": true,
+    "lambda": true,
+    "s3": true,
+    "ssm": true,
+    "sts": true
+  },
+  "started_at": "2026-12-11T12:27:33Z",
+  "status": "complete",
+  "target": "emulator"
+}

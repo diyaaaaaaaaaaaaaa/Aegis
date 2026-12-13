@@ -33,7 +33,7 @@ export function Overview({ data }: { data: Data }) {
   if (loop && loop.proofs.length > 0 && loop.proofs.every((p) => p.cleanup_verified)) {
     done.push("Replica proofs with verified cleanup");
   }
-  if (loop?.detection && loop.fixes.some((f) => f.stage === "verified-lab" && /gone/.test(f.result))) {
+  if (loop?.detection && loop.fixes.some((f) => f.stage === "verified-lab" && f.result.startsWith("path gone"))) {
     done.push("Detection rules and a verified fix loop");
   }
   const top = paths.paths.filter((p) => p.ssvc.decision === "act" || p.ssvc.decision === "attend").length;

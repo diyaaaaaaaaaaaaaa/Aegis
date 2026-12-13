@@ -1,0 +1,992 @@
+{
+  "counts": {
+    "candidates": 11,
+    "exposures": 1,
+    "paths": 11
+  },
+  "exposures": [
+    {
+      "adjustments": [
+        {
+          "from": "N",
+          "metric": "AT",
+          "reason": "a condition limits who can use this step (IAM condition or source IP range)",
+          "to": "P"
+        }
+      ],
+      "cvss_b": 6.3,
+      "exploitability": [
+        0,
+        1
+      ],
+      "finding": "exposed server",
+      "from": {
+        "label": "Internet",
+        "name": "Internet"
+      },
+      "limited_to_source_ranges": 1,
+      "note": "reach only: not a path, not a takeover",
+      "ports": [
+        {
+          "from": null,
+          "protocol": "-1",
+          "to": null
+        }
+      ],
+      "to": {
+        "label": "Instance",
+        "name": "aegis-lab-app"
+      },
+      "vector": "AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:L/SC:N/SI:N/SA:N"
+    }
+  ],
+  "limits": {
+    "max_per_pair": 5,
+    "max_steps": 6,
+    "max_total": 10000,
+    "time_budget_seconds": 60.0
+  },
+  "paths": [
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-4776b7f371704d21",
+      "logical_path_id_note": null,
+      "path_id": "p-5a1bc9141007a8d3",
+      "rank_ease": 1,
+      "rank_importance": 1,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-createnewpolicyversion-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-createnewpolicyversion-user"
+          },
+          "gives": "control",
+          "rule_reason": "A low-privilege identity grants itself any permission through the IAM API",
+          "tier": "Inferred",
+          "to": {
+            "label": "AccountAdmin",
+            "name": "Account admin"
+          },
+          "type": "CAN_CREATE_POLICY_VERSION",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "via": {
+            "label": "Policy",
+            "name": "aegis-lab-createnewpolicyversion-policy"
+          }
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "AccountAdmin",
+        "name": "Account admin"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-0febefee3bf72912",
+      "logical_path_id_note": null,
+      "path_id": "p-633c17ce00f28840",
+      "rank_ease": 2,
+      "rank_importance": 2,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-lambda-passrole-invoke-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-lambda-passrole-invoke-user"
+          },
+          "gives": "control",
+          "rule_reason": "Runs own code as a stronger role through a new function",
+          "tier": "Inferred",
+          "to": {
+            "label": "Role",
+            "name": "aegis-lab-lambda-passable-admin-role"
+          },
+          "type": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "Role",
+        "name": "aegis-lab-lambda-passable-admin-role"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "logical_path_id_note": null,
+      "path_id": "p-76ec952bf139cb6e",
+      "rank_ease": 3,
+      "rank_importance": 3,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-updateassumerolepolicy-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-updateassumerolepolicy-user"
+          },
+          "gives": "control",
+          "rule_reason": "Takes on a stronger role (directly, or after rewriting its trust)",
+          "tier": "Inferred",
+          "to": {
+            "label": "Role",
+            "name": "aegis-lab-locked-admin-role"
+          },
+          "type": "CAN_UPDATE_TRUST",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "Role",
+        "name": "aegis-lab-locked-admin-role"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-2c6baab23bbd6ad3",
+      "logical_path_id_note": null,
+      "path_id": "p-a80b6deccb304cc7",
+      "rank_ease": 4,
+      "rank_importance": 4,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-attachuserpolicy-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-attachuserpolicy-user"
+          },
+          "gives": "control",
+          "rule_reason": "A low-privilege identity grants itself any permission through the IAM API",
+          "tier": "Inferred",
+          "to": {
+            "label": "AccountAdmin",
+            "name": "Account admin"
+          },
+          "type": "CAN_ATTACH_USER_POLICY",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "via": {
+            "label": "User",
+            "name": "aegis-lab-attachuserpolicy-user"
+          }
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "AccountAdmin",
+        "name": "Account admin"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-f22b06471d9a1a3c",
+      "logical_path_id_note": null,
+      "path_id": "p-b07edd9fbebc191a",
+      "rank_ease": 5,
+      "rank_importance": 5,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-putuserpolicy-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-putuserpolicy-user"
+          },
+          "gives": "control",
+          "rule_reason": "A low-privilege identity grants itself any permission through the IAM API",
+          "tier": "Inferred",
+          "to": {
+            "label": "AccountAdmin",
+            "name": "Account admin"
+          },
+          "type": "CAN_PUT_USER_POLICY",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "via": {
+            "label": "User",
+            "name": "aegis-lab-putuserpolicy-user"
+          }
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "AccountAdmin",
+        "name": "Account admin"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-1509f69f892e431e",
+      "logical_path_id_note": null,
+      "path_id": "p-c8774909c89693d3",
+      "rank_ease": 6,
+      "rank_importance": 6,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-lambda-editexistingfunction-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-lambda-editexistingfunction-user"
+          },
+          "gives": "control",
+          "rule_reason": "Replaces a function's code, which then runs as its role",
+          "tier": "Inferred",
+          "to": {
+            "label": "Lambda",
+            "name": "aegis-lab-app-fn"
+          },
+          "type": "CAN_EDIT_LAMBDA",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        },
+        {
+          "attack": false,
+          "from": {
+            "label": "Lambda",
+            "name": "aegis-lab-app-fn"
+          },
+          "gives": "control",
+          "to": {
+            "label": "Role",
+            "name": "aegis-lab-lambda-exec-role"
+          },
+          "type": "RUNS_AS"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "Role",
+        "name": "aegis-lab-lambda-exec-role"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-1d3e6439759f1055",
+      "logical_path_id_note": null,
+      "path_id": "p-e7f58d27dadae79c",
+      "rank_ease": 7,
+      "rank_importance": 7,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-sts-assumerole-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-sts-assumerole-user"
+          },
+          "gives": "control",
+          "rule_reason": "Takes on a stronger role (directly, or after rewriting its trust)",
+          "tier": "Inferred",
+          "to": {
+            "label": "Role",
+            "name": "aegis-lab-admin-role"
+          },
+          "type": "CAN_ASSUME",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "Role",
+        "name": "aegis-lab-admin-role"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          0
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-0ce5f7900fcf5228",
+      "logical_path_id_note": null,
+      "path_id": "p-fa172e435830bd85",
+      "rank_ease": 8,
+      "rank_importance": 8,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-createaccesskey-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [],
+          "cvss_b": 9.4,
+          "exploitability": [
+            1,
+            0
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-createaccesskey-user"
+          },
+          "gives": "control",
+          "rule_reason": "Mints working credentials for a stronger user",
+          "tier": "Inferred",
+          "to": {
+            "label": "User",
+            "name": "aegis-lab-admin-user"
+          },
+          "type": "CAN_CREATE_ACCESS_KEY",
+          "vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "User",
+        "name": "aegis-lab-admin-user"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": true,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          1
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-f5584a164f451a1b",
+      "logical_path_id_note": null,
+      "path_id": "p-52d79a0f7732c1a3",
+      "rank_ease": 9,
+      "rank_importance": 9,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "attend",
+        "exploitation": "public poc",
+        "mission_well_being": "high",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance crown_jewel",
+          "technical_impact": "ends in admin control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "total"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-ssm-sendcommand-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+          "condition_keys": [
+            "ssm_agent_status"
+          ],
+          "cvss_b": 9.0,
+          "exploitability": [
+            1,
+            1
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-ssm-sendcommand-user"
+          },
+          "gives": "control",
+          "rule_reason": "Runs commands as the instance's role; needs the SSM agent online",
+          "tier": "Inferred",
+          "to": {
+            "label": "Instance",
+            "name": "aegis-lab-app"
+          },
+          "type": "CAN_SEND_COMMAND",
+          "vector": "AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+        },
+        {
+          "attack": false,
+          "from": {
+            "label": "Instance",
+            "name": "aegis-lab-app"
+          },
+          "gives": "control",
+          "to": {
+            "label": "InstanceProfile",
+            "name": "aegis-lab-ec2-privileged-profile"
+          },
+          "type": "HAS_PROFILE"
+        },
+        {
+          "attack": false,
+          "from": {
+            "label": "InstanceProfile",
+            "name": "aegis-lab-ec2-privileged-profile"
+          },
+          "gives": "control",
+          "to": {
+            "label": "Role",
+            "name": "aegis-lab-ec2-privileged-role"
+          },
+          "type": "CONTAINS_ROLE"
+        }
+      ],
+      "target": {
+        "access": "control",
+        "importance": "crown_jewel",
+        "label": "Role",
+        "name": "aegis-lab-ec2-privileged-role"
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": false,
+      "difficulty": {
+        "steps": 1,
+        "weakest_exploitability": [
+          1,
+          1
+        ],
+        "weakest_step": 0
+      },
+      "logical_path_id": "lp-bd2ef7b82fcec2c3",
+      "logical_path_id_note": null,
+      "path_id": "p-f2c164f6340949f4",
+      "rank_ease": 10,
+      "rank_importance": 10,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "track",
+        "exploitation": "public poc",
+        "mission_well_being": "medium",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance high",
+          "technical_impact": "ends in read or partial control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "partial"
+      },
+      "start": {
+        "label": "User",
+        "name": "aegis-lab-leaked-user",
+        "start_kind": "assume_breach"
+      },
+      "steps": [
+        {
+          "adjustments": [
+            {
+              "from": "N",
+              "metric": "AT",
+              "reason": "a condition limits who can use this step (IAM condition or source IP range)",
+              "to": "P"
+            }
+          ],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N",
+          "condition_keys": [
+            "IpAddress:aws:SourceIp"
+          ],
+          "cvss_b": 6.0,
+          "exploitability": [
+            1,
+            1
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-leaked-user"
+          },
+          "gives": "read",
+          "rule_reason": "Reads a stored secret; what it unlocks is scored by later steps",
+          "tier": "Inferred",
+          "to": {
+            "kind": "password",
+            "label": "Secret",
+            "location": "ssm_parameter",
+            "name": "/aegis-lab/app/db_password"
+          },
+          "type": "CAN_READ_SECRET",
+          "vector": "AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N"
+        }
+      ],
+      "target": {
+        "access": "read",
+        "importance": "high",
+        "kind": "password",
+        "label": "Secret",
+        "location": "ssm_parameter",
+        "name": "/aegis-lab/app/db_password",
+        "secret_importance": {
+          "holder": {
+            "label": "Parameter",
+            "name": "/aegis-lab/app/db_password"
+          },
+          "holder_importance": "high",
+          "importance": "high",
+          "unlocks": "unknown",
+          "unlocks_importance": "unknown"
+        }
+      },
+      "tier": "Inferred"
+    },
+    {
+      "admin_control": false,
+      "difficulty": {
+        "steps": 3,
+        "weakest_exploitability": [
+          1,
+          1
+        ],
+        "weakest_step": 2
+      },
+      "logical_path_id": "lp-6fd008cede12e38b",
+      "logical_path_id_note": null,
+      "path_id": "p-73d567bff43705e9",
+      "rank_ease": 11,
+      "rank_importance": 11,
+      "shortest_for_pair": true,
+      "ssvc": {
+        "automatable": "yes",
+        "decision": "track",
+        "exploitation": "public poc",
+        "mission_well_being": "medium",
+        "reasons": {
+          "automatable": "no step needs anyone else's action (conditions limit who, not how)",
+          "exploitation": "every step is a publicly documented technique",
+          "mission_well_being": "target importance high",
+          "technical_impact": "ends in read or partial control"
+        },
+        "table": "CISA Coordinator 2.0.3",
+        "technical_impact": "partial"
+      },
+      "start": {
+        "label": "Internet",
+        "name": "Internet",
+        "start_kind": "outside"
+      },
+      "steps": [
+        {
+          "adjustments": [
+            {
+              "from": "N",
+              "metric": "AT",
+              "reason": "a condition limits who can use this step (IAM condition or source IP range)",
+              "to": "P"
+            }
+          ],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "condition_keys": [
+            "IpAddress:aws:SourceIp"
+          ],
+          "cvss_b": 8.2,
+          "exploitability": [
+            0,
+            1
+          ],
+          "from": {
+            "label": "Internet",
+            "name": "Internet"
+          },
+          "gives": "read",
+          "rule_reason": "Reads bucket objects",
+          "tier": "Inferred",
+          "to": {
+            "label": "Bucket",
+            "name": "aegis-lab-data-48412c3d"
+          },
+          "type": "CAN_READ_OBJECTS",
+          "vector": "AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        },
+        {
+          "attack": false,
+          "from": {
+            "label": "Bucket",
+            "name": "aegis-lab-data-48412c3d"
+          },
+          "gives": "read",
+          "to": {
+            "kind": "aws_access_key_id",
+            "label": "Secret",
+            "location": "s3_object",
+            "name": "AWS_ACCESS_KEY_ID",
+            "object_key": "scripts/deploy.sh"
+          },
+          "type": "HOLDS_SECRET"
+        },
+        {
+          "adjustments": [],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+          "condition_keys": [
+            "key_status",
+            "secret_half_not_verified"
+          ],
+          "cvss_b": 6.9,
+          "exploitability": [
+            0,
+            0
+          ],
+          "from": {
+            "kind": "aws_access_key_id",
+            "label": "Secret",
+            "location": "s3_object",
+            "name": "AWS_ACCESS_KEY_ID",
+            "object_key": "scripts/deploy.sh"
+          },
+          "gives": "control",
+          "rule_reason": "Uses a found key as its user; that user's power is scored by later steps",
+          "tier": "Inferred",
+          "to": {
+            "label": "User",
+            "name": "aegis-lab-leaked-user"
+          },
+          "type": "AUTHENTICATES_AS",
+          "vector": "AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N"
+        },
+        {
+          "adjustments": [
+            {
+              "from": "N",
+              "metric": "AT",
+              "reason": "a condition limits who can use this step (IAM condition or source IP range)",
+              "to": "P"
+            }
+          ],
+          "attack": true,
+          "base_vector": "AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N",
+          "condition_keys": [
+            "IpAddress:aws:SourceIp"
+          ],
+          "cvss_b": 6.0,
+          "exploitability": [
+            1,
+            1
+          ],
+          "from": {
+            "label": "User",
+            "name": "aegis-lab-leaked-user"
+          },
+          "gives": "read",
+          "rule_reason": "Reads a stored secret; what it unlocks is scored by later steps",
+          "tier": "Inferred",
+          "to": {
+            "kind": "password",
+            "label": "Secret",
+            "location": "ssm_parameter",
+            "name": "/aegis-lab/app/db_password"
+          },
+          "type": "CAN_READ_SECRET",
+          "vector": "AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:N/VA:N/SC:L/SI:N/SA:N"
+        }
+      ],
+      "target": {
+        "access": "read",
+        "importance": "high",
+        "kind": "password",
+        "label": "Secret",
+        "location": "ssm_parameter",
+        "name": "/aegis-lab/app/db_password",
+        "secret_importance": {
+          "holder": {
+            "label": "Parameter",
+            "name": "/aegis-lab/app/db_password"
+          },
+          "holder_importance": "high",
+          "importance": "high",
+          "unlocks": "unknown",
+          "unlocks_importance": "unknown"
+        }
+      },
+      "tier": "Inferred"
+    }
+  ],
+  "report_version": 1,
+  "run_id": "20261211T122733Z",
+  "ssvc_table": "CISA Coordinator 2.0.3",
+  "truncated": []
+}

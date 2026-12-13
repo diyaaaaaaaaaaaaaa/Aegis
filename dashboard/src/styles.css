@@ -41,6 +41,10 @@ code, .mono { font-size: 0.86em; }
 .masthead .tagline { font-size: 1rem; padding-bottom: 6px; }
 .masthead .runmeta { margin-left: auto; font-size: 0.88rem; padding-bottom: 6px; text-align: right; }
 .masthead .runmeta .mono { font-size: 0.85rem; }
+/* Decision M8-3: one persistent provenance line on every tab (Milk on Wine, a pair in contrast-pairs.json) */
+.masthead .provenance { max-width: 1200px; margin: 0 auto; padding: 0 32px 14px; font-size: 0.88rem; }
+.masthead .provenance a { color: var(--milk); text-decoration: underline; font-weight: 600; }
+.masthead .provenance a:focus-visible { outline: 2px solid var(--milk); outline-offset: 2px; }
 
 nav.tabs { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 6px; }
 nav.tabs button {

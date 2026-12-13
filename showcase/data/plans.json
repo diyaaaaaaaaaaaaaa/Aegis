@@ -1,0 +1,569 @@
+{
+  "conflicts": [],
+  "counts": {
+    "actions_allowed": 32,
+    "actions_denied": 1,
+    "plans": 11,
+    "plans_allowed": 10
+  },
+  "executed": false,
+  "kill_switch": false,
+  "opa_error": null,
+  "plans": [
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-createnewpolicyversion-user",
+          "id": "p-5a1bc9141007a8d3:s1.1",
+          "operation": "iam:CreatePolicyVersion",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy"
+          ],
+          "rule": "CAN_CREATE_POLICY_VERSION",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-createnewpolicyversion-user",
+          "id": "p-5a1bc9141007a8d3:s1.2",
+          "operation": "iam:GetAccountSummary",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_CREATE_POLICY_VERSION",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-5a1bc9141007a8d3:s1.1:undo2",
+          "operation": "iam:DeletePolicyVersion",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy"
+          ],
+          "rule": "CAN_CREATE_POLICY_VERSION",
+          "undoes": "p-5a1bc9141007a8d3:s1.1"
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-5a1bc9141007a8d3:s1.1:undo1",
+          "operation": "iam:SetDefaultPolicyVersion",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:policy/aegis-lab-createnewpolicyversion-policy"
+          ],
+          "rule": "CAN_CREATE_POLICY_VERSION",
+          "undoes": "p-5a1bc9141007a8d3:s1.1"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-4776b7f371704d21",
+      "notes": [],
+      "path_id": "p-5a1bc9141007a8d3",
+      "plan_id": "p-5a1bc9141007a8d3",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-createnewpolicyversion-user",
+      "target": "admin:account:123456789012"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-lambda-passrole-invoke-user",
+          "id": "p-633c17ce00f28840:s1.1",
+          "operation": "lambda:CreateFunction",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-proof-633c17ce00f28840",
+            "arn:aws:iam::123456789012:role/aegis-lab-lambda-passable-admin-role"
+          ],
+          "rule": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-lambda-passrole-invoke-user",
+          "id": "p-633c17ce00f28840:s1.2",
+          "operation": "lambda:InvokeFunction",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-proof-633c17ce00f28840"
+          ],
+          "rule": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-633c17ce00f28840:s1.1:undo1",
+          "operation": "lambda:DeleteFunction",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-proof-633c17ce00f28840"
+          ],
+          "rule": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+          "undoes": "p-633c17ce00f28840:s1.1"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-0febefee3bf72912",
+      "notes": [],
+      "path_id": "p-633c17ce00f28840",
+      "plan_id": "p-633c17ce00f28840",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-lambda-passrole-invoke-user",
+      "target": "arn:aws:iam::123456789012:role/aegis-lab-lambda-passable-admin-role"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+          "id": "p-76ec952bf139cb6e:s1.1",
+          "operation": "iam:GetRole",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+          ],
+          "rule": "CAN_UPDATE_TRUST",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+          "id": "p-76ec952bf139cb6e:s1.2",
+          "operation": "iam:UpdateAssumeRolePolicy",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+          ],
+          "rule": "CAN_UPDATE_TRUST",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+          "id": "p-76ec952bf139cb6e:s1.3",
+          "operation": "sts:AssumeRole",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+          ],
+          "rule": "CAN_UPDATE_TRUST",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+          "id": "p-76ec952bf139cb6e:s1.4",
+          "operation": "sts:GetCallerIdentity",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_UPDATE_TRUST",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-76ec952bf139cb6e:s1.2:undo1",
+          "operation": "iam:UpdateAssumeRolePolicy",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+          ],
+          "rule": "CAN_UPDATE_TRUST",
+          "undoes": "p-76ec952bf139cb6e:s1.2"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "notes": [],
+      "path_id": "p-76ec952bf139cb6e",
+      "plan_id": "p-76ec952bf139cb6e",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-updateassumerolepolicy-user",
+      "target": "arn:aws:iam::123456789012:role/aegis-lab-locked-admin-role"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user",
+          "id": "p-a80b6deccb304cc7:s1.1",
+          "operation": "iam:AttachUserPolicy",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user"
+          ],
+          "rule": "CAN_ATTACH_USER_POLICY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user",
+          "id": "p-a80b6deccb304cc7:s1.2",
+          "operation": "iam:GetAccountSummary",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_ATTACH_USER_POLICY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-a80b6deccb304cc7:s1.1:undo1",
+          "operation": "iam:DetachUserPolicy",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user"
+          ],
+          "rule": "CAN_ATTACH_USER_POLICY",
+          "undoes": "p-a80b6deccb304cc7:s1.1"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-2c6baab23bbd6ad3",
+      "notes": [],
+      "path_id": "p-a80b6deccb304cc7",
+      "plan_id": "p-a80b6deccb304cc7",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-attachuserpolicy-user",
+      "target": "admin:account:123456789012"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user",
+          "id": "p-b07edd9fbebc191a:s1.1",
+          "operation": "iam:PutUserPolicy",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user"
+          ],
+          "rule": "CAN_PUT_USER_POLICY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user",
+          "id": "p-b07edd9fbebc191a:s1.2",
+          "operation": "iam:GetAccountSummary",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_PUT_USER_POLICY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-b07edd9fbebc191a:s1.1:undo1",
+          "operation": "iam:DeleteUserPolicy",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user"
+          ],
+          "rule": "CAN_PUT_USER_POLICY",
+          "undoes": "p-b07edd9fbebc191a:s1.1"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-f22b06471d9a1a3c",
+      "notes": [],
+      "path_id": "p-b07edd9fbebc191a",
+      "plan_id": "p-b07edd9fbebc191a",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-putuserpolicy-user",
+      "target": "admin:account:123456789012"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-lambda-editexistingfunction-user",
+          "id": "p-c8774909c89693d3:s1.1",
+          "operation": "lambda:GetFunction",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn"
+          ],
+          "rule": "CAN_EDIT_LAMBDA",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-lambda-editexistingfunction-user",
+          "id": "p-c8774909c89693d3:s1.2",
+          "operation": "lambda:UpdateFunctionCode",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn"
+          ],
+          "rule": "CAN_EDIT_LAMBDA",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-lambda-editexistingfunction-user",
+          "id": "p-c8774909c89693d3:s1.3",
+          "operation": "lambda:InvokeFunction",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn"
+          ],
+          "rule": "CAN_EDIT_LAMBDA",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-c8774909c89693d3:s1.2:undo1",
+          "operation": "lambda:UpdateFunctionCode",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:lambda:ap-south-1:123456789012:function:aegis-lab-app-fn"
+          ],
+          "rule": "CAN_EDIT_LAMBDA",
+          "undoes": "p-c8774909c89693d3:s1.2"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-1509f69f892e431e",
+      "notes": [],
+      "path_id": "p-c8774909c89693d3",
+      "plan_id": "p-c8774909c89693d3",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-lambda-editexistingfunction-user",
+      "target": "arn:aws:iam::123456789012:role/aegis-lab-lambda-exec-role"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-sts-assumerole-user",
+          "id": "p-e7f58d27dadae79c:s1.1",
+          "operation": "sts:AssumeRole",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:role/aegis-lab-admin-role"
+          ],
+          "rule": "CAN_ASSUME",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-sts-assumerole-user",
+          "id": "p-e7f58d27dadae79c:s1.2",
+          "operation": "sts:GetCallerIdentity",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_ASSUME",
+          "undoes": null
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-1d3e6439759f1055",
+      "notes": [],
+      "path_id": "p-e7f58d27dadae79c",
+      "plan_id": "p-e7f58d27dadae79c",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-sts-assumerole-user",
+      "target": "arn:aws:iam::123456789012:role/aegis-lab-admin-role"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-createaccesskey-user",
+          "id": "p-fa172e435830bd85:s1.1",
+          "operation": "iam:CreateAccessKey",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-admin-user"
+          ],
+          "rule": "CAN_CREATE_ACCESS_KEY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-createaccesskey-user",
+          "id": "p-fa172e435830bd85:s1.2",
+          "operation": "sts:GetCallerIdentity",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "CAN_CREATE_ACCESS_KEY",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "Aegis cleanup (as the proof's actor)",
+          "id": "p-fa172e435830bd85:s1.1:undo1",
+          "operation": "iam:DeleteAccessKey",
+          "purpose": "cleanup",
+          "reasons": [],
+          "resources": [
+            "arn:aws:iam::123456789012:user/aegis-lab-admin-user"
+          ],
+          "rule": "CAN_CREATE_ACCESS_KEY",
+          "undoes": "p-fa172e435830bd85:s1.1"
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-0ce5f7900fcf5228",
+      "notes": [],
+      "path_id": "p-fa172e435830bd85",
+      "plan_id": "p-fa172e435830bd85",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-createaccesskey-user",
+      "target": "arn:aws:iam::123456789012:user/aegis-lab-admin-user"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-ssm-sendcommand-user",
+          "id": "p-52d79a0f7732c1a3:s1.1",
+          "operation": "ssm:SendCommand",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:ec2:ap-south-1:123456789012:instance/i-63731a15e6575b81d",
+            "arn:aws:ssm:ap-south-1::document/AWS-RunShellScript"
+          ],
+          "rule": "CAN_SEND_COMMAND",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-ssm-sendcommand-user",
+          "id": "p-52d79a0f7732c1a3:s1.2",
+          "operation": "ssm:GetCommandInvocation",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:ec2:ap-south-1:123456789012:instance/i-63731a15e6575b81d"
+          ],
+          "rule": "CAN_SEND_COMMAND",
+          "undoes": null
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-f5584a164f451a1b",
+      "notes": [
+        "step 1: ssm:SendCommand needs no cleanup: only command history remains; no resource is changed"
+      ],
+      "path_id": "p-52d79a0f7732c1a3",
+      "plan_id": "p-52d79a0f7732c1a3",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-ssm-sendcommand-user",
+      "target": "arn:aws:iam::123456789012:role/aegis-lab-ec2-privileged-role"
+    },
+    {
+      "actions": [
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-leaked-user",
+          "id": "p-f2c164f6340949f4:s1.1",
+          "operation": "ssm:GetParameter",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password"
+          ],
+          "rule": "CAN_READ_SECRET",
+          "undoes": null
+        }
+      ],
+      "allow": true,
+      "logical_path_id": "lp-bd2ef7b82fcec2c3",
+      "notes": [],
+      "path_id": "p-f2c164f6340949f4",
+      "plan_id": "p-f2c164f6340949f4",
+      "reasons": [],
+      "start": "arn:aws:iam::123456789012:user/aegis-lab-leaked-user",
+      "target": "secret:ssm_parameter:arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password:/aegis-lab/app/db_password"
+    },
+    {
+      "actions": [
+        {
+          "allow": false,
+          "as": "anonymous (Internet)",
+          "id": "p-73d567bff43705e9:s1.1",
+          "operation": "s3:GetObject",
+          "purpose": "prove",
+          "reasons": [
+            "resource arn:aws:s3:::aegis-lab-data-48412c3d/scripts/deploy.sh is not a lab resource of this target (per discovery)"
+          ],
+          "resources": [
+            "arn:aws:s3:::aegis-lab-data-48412c3d/scripts/deploy.sh"
+          ],
+          "rule": "CAN_READ_OBJECTS",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "the found key AWS_ACCESS_KEY_ID",
+          "id": "p-73d567bff43705e9:s2.1",
+          "operation": "sts:GetCallerIdentity",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [],
+          "rule": "AUTHENTICATES_AS",
+          "undoes": null
+        },
+        {
+          "allow": true,
+          "as": "arn:aws:iam::123456789012:user/aegis-lab-leaked-user",
+          "id": "p-73d567bff43705e9:s3.1",
+          "operation": "ssm:GetParameter",
+          "purpose": "prove",
+          "reasons": [],
+          "resources": [
+            "arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password"
+          ],
+          "rule": "CAN_READ_SECRET",
+          "undoes": null
+        }
+      ],
+      "allow": false,
+      "logical_path_id": "lp-6fd008cede12e38b",
+      "notes": [],
+      "path_id": "p-73d567bff43705e9",
+      "plan_id": "p-73d567bff43705e9",
+      "reasons": [
+        "an action in this plan is denied"
+      ],
+      "start": "internet",
+      "target": "secret:ssm_parameter:arn:aws:ssm:ap-south-1:123456789012:parameter/aegis-lab/app/db_password:/aegis-lab/app/db_password"
+    }
+  ]
+}

@@ -10,7 +10,11 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const { phrases } = JSON.parse(readFileSync(join(root, "banned-phrases.json"), "utf8"));
+const { phrases, allowed_once } = JSON.parse(readFileSync(join(root, "banned-phrases.json"), "utf8"));
+// Decision M8-3: each allowed sentence is removed before matching and must occur
+// exactly once across src/ (as one unbroken string). Anything else still fails.
+const allowed = allowed_once?.sentences ?? [];
+const allowedSeen = new Map(allowed.map((a) => [a, 0]));
 const escaped = phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const banned = new RegExp(`\\b(?:${escaped.join("|")})\\b`, "i");
 
@@ -31,12 +35,25 @@ for (const d of dirs) {
     readFileSync(f, "utf8")
       .split("\n")
       .forEach((line, i) => {
-        const m = line.match(banned);
+        let text = line;
+        for (const a of allowed) {
+          if (text.includes(a)) {
+            if (relative(root, f).startsWith("src")) allowedSeen.set(a, allowedSeen.get(a) + text.split(a).length - 1);
+            text = text.split(a).join(" ");
+          }
+        }
+        const m = text.match(banned);
         if (m) {
           hits += 1;
           console.error(`${relative(root, f)}:${i + 1}: banned phrase "${m[0].toLowerCase()}"`);
         }
       });
+  }
+}
+for (const [a, n] of allowedSeen) {
+  if (n !== 1) {
+    hits += 1;
+    console.error(`allowed sentence found ${n} times in src/ (must be exactly 1): "${a.slice(0, 40)}..."`);
   }
 }
 if (hits) {

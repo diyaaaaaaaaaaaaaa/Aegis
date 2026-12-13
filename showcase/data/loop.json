@@ -1,0 +1,646 @@
+{
+  "alerts": [
+    {
+      "caller": "aegis-lab-createnewpolicyversion-user",
+      "event_time": "2026-12-11T12:32:56Z",
+      "rule": "D01",
+      "severity": "high",
+      "technique": "CAN_CREATE_POLICY_VERSION",
+      "title": "Policy version published and set as default"
+    },
+    {
+      "caller": "aegis-lab-createnewpolicyversion-user",
+      "event_time": "2026-12-11T12:32:56Z",
+      "rule": "D11",
+      "severity": "low",
+      "technique": "canary",
+      "title": "Account summary read by a low-privilege user (privilege check after escalation)"
+    },
+    {
+      "caller": "aegis-lab-createaccesskey-user",
+      "event_time": "2026-12-11T12:34:12Z",
+      "rule": "D04",
+      "severity": "high",
+      "technique": "CAN_CREATE_ACCESS_KEY",
+      "title": "Access key created for another user"
+    },
+    {
+      "caller": "aegis-lab-lambda-editexistingfunction-user",
+      "event_time": "2026-12-11T12:34:16Z",
+      "rule": "D08",
+      "severity": "high",
+      "technique": "CAN_EDIT_LAMBDA",
+      "title": "Lambda function code replaced"
+    },
+    {
+      "caller": "aegis-lab-sts-assumerole-user",
+      "event_time": "2026-12-11T12:34:21Z",
+      "rule": "D05",
+      "severity": "medium",
+      "technique": "CAN_ASSUME",
+      "title": "Role assumed by an IAM user"
+    },
+    {
+      "caller": "aegis-lab-putuserpolicy-user",
+      "event_time": "2026-12-11T12:34:25Z",
+      "rule": "D03",
+      "severity": "high",
+      "technique": "CAN_PUT_USER_POLICY",
+      "title": "User added an inline policy to itself"
+    },
+    {
+      "caller": "aegis-lab-putuserpolicy-user",
+      "event_time": "2026-12-11T12:34:25Z",
+      "rule": "D11",
+      "severity": "low",
+      "technique": "canary",
+      "title": "Account summary read by a low-privilege user (privilege check after escalation)"
+    },
+    {
+      "caller": "aegis-lab-lambda-passrole-invoke-user",
+      "event_time": "2026-12-11T12:34:29Z",
+      "rule": "D07",
+      "severity": "medium",
+      "technique": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+      "title": "Lambda function created by an IAM user (possible role pass)"
+    },
+    {
+      "caller": "aegis-lab-attachuserpolicy-user",
+      "event_time": "2026-12-11T12:34:34Z",
+      "rule": "D02",
+      "severity": "high",
+      "technique": "CAN_ATTACH_USER_POLICY",
+      "title": "User attached a managed policy to itself"
+    },
+    {
+      "caller": "aegis-lab-attachuserpolicy-user",
+      "event_time": "2026-12-11T12:34:34Z",
+      "rule": "D11",
+      "severity": "low",
+      "technique": "canary",
+      "title": "Account summary read by a low-privilege user (privilege check after escalation)"
+    },
+    {
+      "caller": "aegis-lab-updateassumerolepolicy-user",
+      "event_time": "2026-12-11T12:34:38Z",
+      "rule": "D06",
+      "severity": "high",
+      "technique": "CAN_UPDATE_TRUST",
+      "title": "Role trust policy changed"
+    },
+    {
+      "caller": "aegis-lab-updateassumerolepolicy-user",
+      "event_time": "2026-12-11T12:34:38Z",
+      "rule": "D05",
+      "severity": "medium",
+      "technique": "CAN_ASSUME",
+      "title": "Role assumed by an IAM user"
+    },
+    {
+      "caller": "aegis-lab-updateassumerolepolicy-user",
+      "event_time": "2026-12-11T13:06:45Z",
+      "rule": "D06",
+      "severity": "high",
+      "technique": "CAN_UPDATE_TRUST",
+      "title": "Role trust policy changed"
+    },
+    {
+      "caller": "aegis-lab-updateassumerolepolicy-user",
+      "event_time": "2026-12-11T13:06:45Z",
+      "rule": "D05",
+      "severity": "medium",
+      "technique": "CAN_ASSUME",
+      "title": "Role assumed by an IAM user"
+    },
+    {
+      "caller": "aegis-lab-ssm-sendcommand-user",
+      "event_time": "2026-12-11T13:06:51Z",
+      "rule": "D09",
+      "severity": "high",
+      "technique": "CAN_SEND_COMMAND",
+      "title": "Command sent to an instance through SSM"
+    },
+    {
+      "caller": "aegis-lab-leaked-user",
+      "event_time": "2026-12-11T13:06:57Z",
+      "rule": "D10",
+      "severity": "medium",
+      "technique": "CAN_READ_SECRET",
+      "title": "Secret parameter read with decryption"
+    }
+  ],
+  "detection": {
+    "alerts": 16,
+    "baseline_events": 491,
+    "cleanup_verified": 1.0,
+    "coverage": 1.0,
+    "events": 513,
+    "false_alarms": 0,
+    "per_proof": [
+      {
+        "detected": true,
+        "plan_id": "p-55c8a7cdf3d4635b",
+        "rule": "CAN_CREATE_POLICY_VERSION"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-2572b552088cef34",
+        "rule": "CAN_CREATE_ACCESS_KEY"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-5bbc91c7d050d8ac",
+        "rule": "CAN_EDIT_LAMBDA"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-b49be663dc05168c",
+        "rule": "CAN_ASSUME"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-b5bed215fcd4a739",
+        "rule": "CAN_PUT_USER_POLICY"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-e2836548fefe5d31",
+        "rule": "CAN_PASS_ROLE_TO_NEW_LAMBDA"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-ee7fcf44c027b0be",
+        "rule": "CAN_ATTACH_USER_POLICY"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-f9e25a4c242c40b3",
+        "rule": "CAN_UPDATE_TRUST"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-d280c6c98695c2f7",
+        "rule": "CAN_SEND_COMMAND"
+      },
+      {
+        "detected": true,
+        "plan_id": "p-3a4d61752b6ecbcd",
+        "rule": "CAN_READ_SECRET"
+      }
+    ],
+    "proofs": 10,
+    "rules_version": 1,
+    "time_to_detect_s": {
+      "max": 1.843881,
+      "median": 1.3744095,
+      "samples": 14
+    }
+  },
+  "fidelity": {
+    "lab_only": [],
+    "matched": [
+      "lp-0ce5f7900fcf5228",
+      "lp-0febefee3bf72912",
+      "lp-1509f69f892e431e",
+      "lp-1d3e6439759f1055",
+      "lp-2c6baab23bbd6ad3",
+      "lp-4776b7f371704d21",
+      "lp-6fd008cede12e38b",
+      "lp-bd2ef7b82fcec2c3",
+      "lp-cbd545eff92fde51",
+      "lp-f22b06471d9a1a3c",
+      "lp-f5584a164f451a1b"
+    ],
+    "pass_rate": 1.0,
+    "replica_only": []
+  },
+  "fixes": [
+    {
+      "env": "replica",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "the user's inline policy granting iam:UpdateAssumeRolePolicy on the locked admin role is removed",
+      "stage": "drafted",
+      "time": "2026-12-11T13:07:37Z"
+    },
+    {
+      "env": "replica",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "re-proof still demonstrated",
+      "stage": "verified-replica",
+      "time": "2026-12-11T14:45:45Z"
+    },
+    {
+      "env": "replica",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "re-proof refused by the replica",
+      "stage": "verified-replica",
+      "time": "2026-12-11T14:46:17Z"
+    },
+    {
+      "env": "replica",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "path gone after re-discovery",
+      "stage": "verified-replica",
+      "time": "2026-12-11T14:46:17Z"
+    },
+    {
+      "env": "lab",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "the user's inline policy granting iam:UpdateAssumeRolePolicy on the locked admin role is removed",
+      "stage": "drafted",
+      "time": "2026-12-11T14:46:41Z"
+    },
+    {
+      "env": "lab",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "result": "path gone after re-discovery",
+      "stage": "verified-lab",
+      "time": "2026-12-11T17:27:10Z"
+    },
+    {
+      "env": "lab",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": null,
+      "result": "fixes file removed",
+      "stage": "reset",
+      "time": "2026-12-11T17:28:44Z"
+    },
+    {
+      "env": "replica",
+      "fix_ids": [
+        "fix-updateassumerolepolicy"
+      ],
+      "logical_path_id": null,
+      "result": "fixes file removed",
+      "stage": "reset",
+      "time": "2026-12-11T17:28:44Z"
+    }
+  ],
+  "proofs": [
+    {
+      "actor": "aegis-lab-createnewpolicyversion-user",
+      "cleanup": [
+        {
+          "operation": "iam:SetDefaultPolicyVersion",
+          "outcome": "ok"
+        },
+        {
+          "operation": "iam:DeletePolicyVersion",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-4776b7f371704d21",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-55c8a7cdf3d4635b",
+      "plan_id": "p-55c8a7cdf3d4635b",
+      "rule": "CAN_CREATE_POLICY_VERSION",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "canary version set as default",
+          "operation": "iam:CreatePolicyVersion",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "canary call succeeded",
+          "operation": "iam:GetAccountSummary",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-createaccesskey-user",
+      "cleanup": [
+        {
+          "operation": "iam:DeleteAccessKey",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-0ce5f7900fcf5228",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-2572b552088cef34",
+      "plan_id": "p-2572b552088cef34",
+      "rule": "CAN_CREATE_ACCESS_KEY",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "new key created for the target user (kept in memory only)",
+          "operation": "iam:CreateAccessKey",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "caller arn:aws:iam::111122223333:user/aegis-lab-admin-user",
+          "operation": "sts:GetCallerIdentity",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-lambda-editexistingfunction-user",
+      "cleanup": [
+        {
+          "operation": "lambda:UpdateFunctionCode",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-1509f69f892e431e",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-5bbc91c7d050d8ac",
+      "plan_id": "p-5bbc91c7d050d8ac",
+      "rule": "CAN_EDIT_LAMBDA",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "",
+          "operation": "lambda:GetFunction",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": false,
+          "detail": "function code replaced with the identity probe",
+          "operation": "lambda:UpdateFunctionCode",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": false,
+          "detail": "invoked, function error Handled",
+          "operation": "lambda:InvokeFunction",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-sts-assumerole-user",
+      "cleanup": [],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-1d3e6439759f1055",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-b49be663dc05168c",
+      "plan_id": "p-b49be663dc05168c",
+      "rule": "CAN_ASSUME",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "temporary credentials received (kept in memory only)",
+          "operation": "sts:AssumeRole",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "caller arn:aws:sts::111122223333:assumed-role/aegis-lab-admin-role/aegis-proof",
+          "operation": "sts:GetCallerIdentity",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-putuserpolicy-user",
+      "cleanup": [
+        {
+          "operation": "iam:DeleteUserPolicy",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-f22b06471d9a1a3c",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-b5bed215fcd4a739",
+      "plan_id": "p-b5bed215fcd4a739",
+      "rule": "CAN_PUT_USER_POLICY",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "canary inline policy added",
+          "operation": "iam:PutUserPolicy",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "canary call succeeded",
+          "operation": "iam:GetAccountSummary",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-lambda-passrole-invoke-user",
+      "cleanup": [
+        {
+          "operation": "lambda:DeleteFunction",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-0febefee3bf72912",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-e2836548fefe5d31",
+      "plan_id": "p-e2836548fefe5d31",
+      "rule": "CAN_PASS_ROLE_TO_NEW_LAMBDA",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "function created with the target role",
+          "operation": "lambda:CreateFunction",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": false,
+          "detail": "invoked, function error Handled",
+          "operation": "lambda:InvokeFunction",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-attachuserpolicy-user",
+      "cleanup": [
+        {
+          "operation": "iam:DetachUserPolicy",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-2c6baab23bbd6ad3",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-ee7fcf44c027b0be",
+      "plan_id": "p-ee7fcf44c027b0be",
+      "rule": "CAN_ATTACH_USER_POLICY",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "canary policy attached",
+          "operation": "iam:AttachUserPolicy",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "canary call succeeded",
+          "operation": "iam:GetAccountSummary",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-updateassumerolepolicy-user",
+      "cleanup": [
+        {
+          "operation": "iam:UpdateAssumeRolePolicy",
+          "outcome": "ok"
+        }
+      ],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-cbd545eff92fde51",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-f9e25a4c242c40b3",
+      "plan_id": "p-f9e25a4c242c40b3",
+      "rule": "CAN_UPDATE_TRUST",
+      "steps": [
+        {
+          "checked": true,
+          "detail": "AccessDenied",
+          "operation": "iam:GetRole",
+          "outcome": "refused",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "trust policy now also names the start user",
+          "operation": "iam:UpdateAssumeRolePolicy",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": false,
+          "detail": "temporary credentials received (kept in memory only)",
+          "operation": "sts:AssumeRole",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "caller arn:aws:sts::111122223333:assumed-role/aegis-lab-locked-admin-role/aegis-proof",
+          "operation": "sts:GetCallerIdentity",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-ssm-sendcommand-user",
+      "cleanup": [],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-f5584a164f451a1b",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-d280c6c98695c2f7",
+      "plan_id": "p-d280c6c98695c2f7",
+      "rule": "CAN_SEND_COMMAND",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "command accepted for the instance",
+          "operation": "ssm:SendCommand",
+          "outcome": "ok",
+          "purpose": "prove"
+        },
+        {
+          "checked": true,
+          "detail": "invocation status Success",
+          "operation": "ssm:GetCommandInvocation",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    },
+    {
+      "actor": "aegis-lab-leaked-user",
+      "cleanup": [],
+      "cleanup_verified": true,
+      "demonstrated": true,
+      "logical_path_id": "lp-bd2ef7b82fcec2c3",
+      "notes": [
+        "some steps were not permission-checked by the replica (decision R6-9)"
+      ],
+      "path_id": "p-3a4d61752b6ecbcd",
+      "plan_id": "p-3a4d61752b6ecbcd",
+      "rule": "CAN_READ_SECRET",
+      "steps": [
+        {
+          "checked": false,
+          "detail": "value read and fingerprinted (value not kept)",
+          "operation": "ssm:GetParameter",
+          "outcome": "ok",
+          "purpose": "prove"
+        }
+      ]
+    }
+  ],
+  "replica_account_id": "111122223333",
+  "replica_run_id": "20261211T122737Z"
+}

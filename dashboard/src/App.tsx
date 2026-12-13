@@ -7,6 +7,7 @@ import { Fixes } from "./tabs/Fixes";
 import { Overview } from "./tabs/Overview";
 import { Paths } from "./tabs/Paths";
 import { Proofs } from "./tabs/Proofs";
+import { DETAILS_URL, PROVENANCE } from "./provenance";
 import { Safety } from "./tabs/Safety";
 import type { Data } from "./types";
 
@@ -37,6 +38,9 @@ export function App() {
             </span>
           )}
         </div>
+        <p className="provenance">
+          {PROVENANCE} <a href={DETAILS_URL}>Where the results come from</a>
+        </p>
       </header>
 
       <nav className="tabs" role="tablist">

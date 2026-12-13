@@ -25,5 +25,11 @@
     "aws-verified",
     "verified by aws",
     "aws-proven"
-  ]
+  ],
+  "allowed_once": {
+    "about": "Decision M8-3 (2026-12-12, project lead): this exact sentence, and nothing else, may contain banned phrases. It must appear exactly once in src/ (src/provenance.ts).",
+    "sentences": [
+      "Results on this site come from a local emulated AWS environment (Moto); runs on real AWS are pending."
+    ]
+  }
 }

@@ -1,0 +1,84 @@
+# Publishes the dashboard on GitHub Pages (decision M8-1) with the tracked showcase
+# data (showcase/data: exported, scanned by backend/tests/test_showcase.py).
+# Runs on pushes to main that touch the dashboard or the showcase data, or by hand.
+# The same checks as dashboard-checks run before anything is uploaded.
+# Needs Pages enabled with source "GitHub Actions" (repo Settings -> Pages).
+# No secrets. Actions are pinned to commit IDs.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "showcase/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.1"
+
+      - name: Install from the lock file
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Use the showcase data
+        run: |
+          mkdir -p public/data
+          cp ../showcase/data/*.json public/data/
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build for https://<owner>.github.io/Aegis/
+        run: npm run build -- --base=/Aegis/
+
+      - name: Banned-phrase check
+        run: npm run check:phrases
+
+      - name: Contrast check (WCAG AA)
+        run: npm run check:contrast
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dashboard/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
