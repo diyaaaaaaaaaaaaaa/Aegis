@@ -9,6 +9,10 @@ weakness must be gone and every other one still present.
 Add --replica to check the replica instead (Moto on 127.0.0.1:5001,
 account 111122223333, decision R6-1); it also checks the proof keys.
 
+Every run prints the failed checks at the end and writes them to
+lab/tests/results/check_lab-<env>-<mode>-<UTC time>.json (git-ignored), so a
+failure can be diagnosed afterwards. Details are stored for failed checks only.
+
 Talks ONLY to the local emulator: the endpoint is fixed to localhost and
 the credentials are Moto's dummy values.
 """
@@ -17,6 +21,8 @@ import argparse
 import json
 import re
 import sys
+from datetime import UTC, datetime
+from pathlib import Path
 
 import boto3
 from botocore.config import Config
@@ -71,12 +77,53 @@ iam, s3, ec2, lam, ssm, ct = (
     client(s) for s in ("iam", "s3", "ec2", "lambda", "ssm", "cloudtrail")
 )
 
-results = []
+results = []  # one dict per check: name, ok, detail (failed checks only), known_gap
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+
+# Moto 5.2.5 ignores DeleteTrail by ARN, which is how OpenTofu deletes the trail,
+# so the trail survives `tofu destroy` in the emulator (verified in-process
+# 2026-12-11). Real AWS accepts the ARN. The check still FAILS; this only names
+# the cause. This script talks to 127.0.0.1 only, so the note can't apply to real AWS.
+KNOWN_GAPS = {
+    "cleanup: no trails left": (
+        f"{PREFIX}-trail",
+        (
+            "moto-delete-trail-by-arn: Moto ignores DeleteTrail by ARN (real AWS accepts it); "
+            "see lab/README.md 'Destroying it'"
+        ),
+    ),
+}
 
 
 def check(name, ok, detail=""):
-    results.append(ok)
+    gap = None
+    if not ok and name in KNOWN_GAPS and detail == KNOWN_GAPS[name][0]:
+        gap = KNOWN_GAPS[name][1]
+    results.append({"name": name, "ok": bool(ok), "detail": "" if ok else str(detail), "known_gap": gap})
     print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f": {detail}" if detail and not ok else ""))
+    if gap:
+        print(f"       known emulator gap: {gap}")
+
+
+def write_results(mode):
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    RESULTS_DIR.mkdir(exist_ok=True)
+    env = "replica" if REPLICA else "lab"
+    out = RESULTS_DIR / f"check_lab-{env}-{mode}-{stamp}.json"
+    doc = {
+        "time": stamp,
+        "env": env,
+        "endpoint": ENDPOINT,
+        "expected_account": ACCOUNT,
+        "mode": mode,
+        "fixes": sorted(FIXES),
+        "passed": sum(r["ok"] for r in results),
+        "total": len(results),
+        "failed": [r["name"] for r in results if not r["ok"]],
+        "checks": results,
+    }
+    out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    return out
 
 
 def tags_of(tag_list):
@@ -288,9 +335,14 @@ def main():
     args = ap.parse_args()
     FIXES.update(f for f in args.fixes.split(",") if f)
     check_empty() if args.empty else check_built()
-    passed = sum(results)
+    passed = sum(r["ok"] for r in results)
+    failed = [r for r in results if not r["ok"]]
     print(f"\n{passed}/{len(results)} checks passed")
-    sys.exit(0 if passed == len(results) else 1)
+    for r in failed:
+        print(f"FAILED: {r['name']}" + (f" (known emulator gap {r['known_gap'].split(':')[0]})" if r["known_gap"] else ""))
+    mode = "empty" if args.empty else ("fixes" if FIXES else "built")
+    print(f"results: lab/tests/results/{write_results(mode).name}")
+    sys.exit(0 if not failed else 1)
 
 
 if __name__ == "__main__":

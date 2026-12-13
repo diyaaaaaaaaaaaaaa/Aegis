@@ -468,12 +468,13 @@ def main(argv: list[str] | None = None) -> int:
         "--replica-run", help="add the red-blue loop (proofs, detection, fixes) from a replica run"
     )
     ex.set_defaults(fn=cmd_export_dashboard)
-    from aegis import cli_blue, cli_fixes, cli_proofs, cli_real
+    from aegis import cli_blue, cli_fixes, cli_leftovers, cli_proofs, cli_real
 
     cli_real.add_parsers(sub)
     cli_proofs.add_parsers(sub)
     cli_blue.add_parsers(sub)
     cli_fixes.add_parsers(sub)
+    cli_leftovers.add_parsers(sub)
     args = ap.parse_args(argv)
     return args.fn(args)
 

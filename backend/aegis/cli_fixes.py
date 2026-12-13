@@ -162,6 +162,33 @@ def path_gone(old_rep: dict, new_rep: dict, rank: int) -> tuple[str | None, bool
     return lid, lid not in {p["logical_path_id"] for p in new_rep["paths"]}
 
 
+def reproof_verdict(proof: dict) -> tuple[bool, str]:
+    """PASS only when the replica's permission check refused the attack.
+
+    "Not demonstrated" alone is not enough: a step can also fail with an error
+    (e.g. Moto answering HTTP 500) or be refused by a call the replica does not
+    check accurately (R6-9). The deciding step is the first step, other than a
+    read-only look-up, that did not succeed; it must be a permission-checked
+    refusal. Anything else is inconclusive and fails.
+    """
+    if proof["demonstrated"]:
+        return False, "re-proof still demonstrated"
+    from aegis.proofs.executor import CONTINUE_AFTER  # read-only look-ups the chain may pass
+
+    deciding = next(
+        (s for s in proof.get("steps", []) if s["outcome"] != "ok" and s["operation"] not in CONTINUE_AFTER),
+        None,
+    )
+    if deciding is None:
+        return False, "re-proof inconclusive: no attack step was refused"
+    op = deciding["operation"]
+    if deciding["outcome"] != "refused":
+        return False, f"re-proof inconclusive: {op} ended with outcome {deciding['outcome']}"
+    if not deciding.get("checked", False):
+        return False, f"re-proof inconclusive: {op} was not permission-checked by the replica"
+    return True, f"re-proof refused by the replica ({op}, permission-checked)"
+
+
 def cmd_fix_verify(args: argparse.Namespace) -> int:
     try:
         old_snap, old_rep = _report(args.old_run)
@@ -179,11 +206,7 @@ def cmd_fix_verify(args: argparse.Namespace) -> int:
                 raise FixError(
                     "no re-proof for this path (run 'prove ... --after-fix' after applying the fix)"
                 )
-            refused = not latest[-1]["demonstrated"]
-            ok, result = (
-                refused,
-                "re-proof refused by the replica" if refused else "re-proof still demonstrated",
-            )
+            ok, result = reproof_verdict(latest[-1])
         else:
             ok, result = gone, "path gone after re-discovery" if gone else "path still present"
     except (FixError, FileNotFoundError, IndexError) as exc:

@@ -73,6 +73,8 @@ KINDS: dict[str, set[str]] = {
         "detection_sha256",
     },
     "fix": {"stage", "env", "fix_ids", "run_id", "logical_path_id", "result"},
+    # After tofu destroy, any target (decision R5-L)
+    "leftovers": {"run_id", "target", "passed", "total", "failed", "leftovers_sha256"},
 }
 FORBIDDEN_KEYS = {
     "value",

@@ -89,10 +89,29 @@ tofu destroy
 ..\..\.venv\Scripts\python ..\..\tests\check_lab.py --empty
 ```
 
+Every `check_lab.py` run ends with a `FAILED:` line per failed check and writes
+all results to `lab/tests/results/` (git-ignored), so a failure can be looked
+up after the terminal is closed.
+
 **Known Moto gap:** Moto 5.2.5 ignores deleting a CloudTrail trail by its ARN,
-so the trail can survive `tofu destroy` (real AWS accepts the ARN). If
-`--empty` reports `aegis-lab-trail`, delete it by name inside Moto, then rerun
-the check.
+which is how OpenTofu deletes it, so the trail survives `tofu destroy` (real
+AWS accepts the ARN). `--empty` then reports `8/9` with
+`FAILED: cleanup: no trails left (known emulator gap moto-delete-trail-by-arn)`.
+The check still fails on purpose. Delete the trail by name inside Moto, then
+rerun the check (use `--replica` and port 5001 for the replica):
+```powershell
+..\..\.venv\Scripts\python -c "import boto3; boto3.client('cloudtrail', region_name='ap-south-1', endpoint_url='http://127.0.0.1:5000', aws_access_key_id='test', aws_secret_access_key='test').delete_trail(Name='aegis-lab-trail')"
+..\..\.venv\Scripts\python ..\..\tests\check_lab.py --empty
+```
+This note applies to the emulator only: `check_lab.py` talks to 127.0.0.1 and
+never to real AWS.
+
+**Any target, real AWS included:** from `backend`, run
+`.venv\Scripts\python -m aegis leftovers --target <name>` after the destroy. It
+discovers the target read-only (same safety policy, account check and ledger
+as `discover`) and checks the same nine categories plus instance profiles and
+security groups. A leftover trail always fails it, and so does a service it
+could not read fully. Results go to `runs/<id>/leftovers.json`.
 
 ## Python dependencies
 `lab/requirements.txt` is frozen. Every package must be at least 2 weeks old:

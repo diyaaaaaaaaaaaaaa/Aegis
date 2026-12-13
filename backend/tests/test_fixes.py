@@ -89,28 +89,95 @@ def test_path_gone_after_rediscovery():
     assert cf.path_gone(rep, rep, 1)[1] is False
 
 
-def test_reprove_check_reads_the_reproof_not_the_original(tmp_path, monkeypatch):
-    """Live bug 2026-12-11: fix-verify --reprove read the original (demonstrated) proof."""
+def step(op, outcome, checked=True):
+    return {"operation": op, "outcome": outcome, "checked": checked}
+
+
+# The live re-proof of 2026-12-11 (replica run 20261211T122737Z, path updateassumerolepolicy).
+LIVE_REPROOF = [
+    step("iam:GetRole", "refused"),
+    step("iam:UpdateAssumeRolePolicy", "refused"),
+    step("sts:AssumeRole", "skipped"),
+    step("sts:GetCallerIdentity", "skipped"),
+]
+
+
+@pytest.fixture
+def replica_verify(tmp_path, monkeypatch):
+    """fix-verify --reprove on a replica run whose proofs.json the test writes."""
     snap, rep = lab()
     snap = snap | {"target": "emulator-replica"}
     lid = sorted(rep["paths"], key=lambda p: p["rank_importance"])[0]["logical_path_id"]
-    run = tmp_path / "r1"
-    run.mkdir()
-    (run / "proofs.json").write_text(
-        json.dumps(
-            {
-                "proofs": [{"logical_path_id": lid, "demonstrated": True}],
-                "reproofs": [{"logical_path_id": lid, "demonstrated": False}],
-            }
-        ),
-        encoding="utf-8",
-    )
+    (tmp_path / "r1").mkdir()
     monkeypatch.setattr(cf, "RUNS_DIR", tmp_path)
     monkeypatch.setattr(cf, "_report", lambda run_id: (snap, rep))
     entries = []
     monkeypatch.setattr(cf.ledger, "append", lambda kind, data, **_: entries.append(data))
     args = type("A", (), {"old_run": "r1", "new_run": "r1", "path": 1, "env": "replica", "reprove": True})
-    assert cf.cmd_fix_verify(args) == 0
-    assert entries[0]["result"] == "re-proof refused by the replica"
-    (run / "proofs.json").write_text(json.dumps({"proofs": [{"logical_path_id": lid, "demonstrated": True}]}))
-    assert cf.cmd_fix_verify(args) == 1  # no re-proof yet: refused to judge
+
+    def run(proofs, reproofs=None):
+        doc = {"proofs": [{"logical_path_id": lid, **p} for p in proofs]}
+        if reproofs is not None:
+            doc["reproofs"] = [{"logical_path_id": lid, **p} for p in reproofs]
+        (tmp_path / "r1" / "proofs.json").write_text(json.dumps(doc), encoding="utf-8")
+        entries.clear()
+        code = cf.cmd_fix_verify(args)
+        return code, (entries[0]["result"] if entries else None)
+
+    return run
+
+
+def test_reprove_check_reads_the_reproof_not_the_original(replica_verify):
+    """Live bug 2026-12-11: fix-verify --reprove read the original (demonstrated) proof."""
+    code, result = replica_verify(
+        [{"demonstrated": True, "steps": []}], [{"demonstrated": False, "steps": LIVE_REPROOF}]
+    )
+    assert code == 0
+    assert result == "re-proof refused by the replica (iam:UpdateAssumeRolePolicy, permission-checked)"
+
+
+def test_the_old_bugs_false_pass_case_is_refused(replica_verify):
+    """The old code read proofs[]: an original proof that was NOT demonstrated (e.g. it
+    errored) gave PASS with no re-proof at all. Now there is no verdict without a re-proof."""
+    code, result = replica_verify([{"demonstrated": False, "steps": [step("sts:AssumeRole", "error")]}])
+    assert code == 1 and result is None
+    code, _ = replica_verify([{"demonstrated": False, "steps": []}], [])
+    assert code == 1
+
+
+@pytest.mark.parametrize(
+    "steps, why",
+    [
+        # Moto answered HTTP 500 on the deciding step: not a refusal.
+        ([step("iam:GetRole", "ok"), step("iam:UpdateAssumeRolePolicy", "error")], "outcome error"),
+        # Refused, but by a call the replica does not check accurately (R6-9).
+        ([step("iam:CreatePolicyVersion", "refused", checked=False)], "not permission-checked"),
+        # Only a read-only look-up was refused; the attack step itself errored.
+        ([step("iam:GetRole", "refused"), step("iam:UpdateAssumeRolePolicy", "error")], "outcome error"),
+        # Nothing refused at all.
+        ([step("iam:GetRole", "ok"), step("iam:UpdateAssumeRolePolicy", "ok")], "no attack step"),
+        ([], "no attack step"),
+    ],
+)
+def test_reprove_without_a_checked_refusal_is_inconclusive_and_fails(replica_verify, steps, why):
+    code, result = replica_verify(
+        [{"demonstrated": True, "steps": []}], [{"demonstrated": False, "steps": steps}]
+    )
+    assert code == 2
+    assert result.startswith("re-proof inconclusive") and why in result
+
+
+def test_reprove_still_demonstrated_fails(replica_verify):
+    code, result = replica_verify(
+        [{"demonstrated": True, "steps": []}], [{"demonstrated": True, "steps": []}]
+    )
+    assert (code, result) == (2, "re-proof still demonstrated")
+
+
+def test_the_recorded_live_reproof_passes_the_strict_rule():
+    """The headline result, re-judged with the strict rule from the stored replica run."""
+    run = Path(__file__).resolve().parents[1] / "runs" / "20261211T122737Z" / "proofs.json"
+    if not run.exists():
+        pytest.skip("live run files are local only (git-ignored)")
+    reproofs = json.loads(run.read_text(encoding="utf-8"))["reproofs"]
+    assert [cf.reproof_verdict(p)[0] for p in reproofs] == [True]

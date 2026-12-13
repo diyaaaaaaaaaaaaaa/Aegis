@@ -40,3 +40,6 @@ dashboard/public/data/
 # Fix switches drafted by `aegis fix-draft` (decision R7-8): auto-loaded by
 # tofu, so never committed and reset at the end of every loop session.
 lab/envs/*/fixes.auto.tfvars.json
+
+# check_lab result files (may contain failed-check details)
+lab/tests/results/
