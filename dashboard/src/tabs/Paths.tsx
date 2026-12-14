@@ -126,7 +126,7 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
 
 export function Paths({ doc }: { doc: PathsDoc }) {
   const [sort, setSort] = useState<Sort>("importance");
-  const [open, setOpen] = useState<string | null>(doc.paths[0]?.path_id ?? null);
+  const [open, setOpen] = useState<string | null>(null);
   const key = sort === "importance" ? "rank_importance" : "rank_ease";
   const rows = [...doc.paths].sort((a, b) => a[key] - b[key]);
 

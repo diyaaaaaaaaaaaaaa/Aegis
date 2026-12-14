@@ -36,17 +36,17 @@ code, .mono { font-size: 0.86em; }
 
 /* ---------------------------------------------------------------- header + tabs */
 .masthead { background: var(--wine); color: var(--milk); }
-.masthead .inner { max-width: 1200px; margin: 0 auto; padding: 28px 32px 24px; display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.masthead .inner { max-width: none; margin: 0 auto; padding: 28px 40px 24px; display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .masthead h1 { font-family: var(--display); font-weight: 400; font-size: 3.4rem; line-height: 1; margin: 0; letter-spacing: 0.01em; }
 .masthead .tagline { font-size: 1rem; padding-bottom: 6px; }
 .masthead .runmeta { margin-left: auto; font-size: 0.88rem; padding-bottom: 6px; text-align: right; }
 .masthead .runmeta .mono { font-size: 0.85rem; }
 /* Decision M8-3: one persistent provenance line on every tab (Milk on Wine, a pair in contrast-pairs.json) */
-.masthead .provenance { max-width: 1200px; margin: 0 auto; padding: 0 32px 14px; font-size: 0.88rem; }
+.masthead .provenance { max-width: none; margin: 0 auto; padding: 0 40px 14px; font-size: 0.88rem; }
 .masthead .provenance a { color: var(--milk); text-decoration: underline; font-weight: 600; }
 .masthead .provenance a:focus-visible { outline: 2px solid var(--milk); outline-offset: 2px; }
 
-nav.tabs { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 6px; }
+nav.tabs { max-width: none; margin: 0 auto; padding: 0 40px; display: flex; gap: 6px; }
 nav.tabs button {
   background: none; border: 0; padding: 14px 18px 12px; cursor: pointer; font-weight: 600; color: var(--ink);
   border-bottom: 4px solid transparent;
@@ -55,7 +55,7 @@ nav.tabs button:hover { background: var(--heavenly-tint); }
 nav.tabs button[aria-selected="true"] { background: var(--heavenly); color: var(--ink); border-bottom-color: var(--wine); }
 nav.tabs button:focus-visible { outline: 3px solid var(--wine); outline-offset: -3px; }
 
-.app { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; }
+.app { max-width: none; margin: 0 auto; padding: 32px 40px 80px; }
 
 /* ---------------------------------------------------------------- type */
 h2 { font-family: var(--display); font-weight: 400; color: var(--wine); font-size: 2rem; line-height: 1.1; margin: 44px 0 16px; }
