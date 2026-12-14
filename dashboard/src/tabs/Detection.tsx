@@ -1,3 +1,4 @@
+import { plain, readableRule } from "../components/names";
 import type { LoopDoc } from "../types";
 
 const SEV: Record<string, string> = { high: "st-act", medium: "st-attend", low: "st-trackstar" };
@@ -48,7 +49,7 @@ export function Detection({ loop }: { loop: LoopDoc }) {
       <div className="two">
         {d.per_proof.map((p) => (
           <div className="card" key={p.plan_id} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <span className="rule-name">{p.rule}</span>
+            <b title={p.rule}>{readableRule(p.rule)}</b>
             <span className={`badge ${p.detected ? "st-allowed" : "st-denied"}`}>
               <span className="icon" aria-hidden>
                 {p.detected ? "✓" : "✕"}
@@ -64,7 +65,6 @@ export function Detection({ loop }: { loop: LoopDoc }) {
         <table className="grid">
           <thead>
             <tr>
-              <th>Rule</th>
               <th>Alert</th>
               <th>Severity</th>
               <th>Who</th>
@@ -74,12 +74,14 @@ export function Detection({ loop }: { loop: LoopDoc }) {
           <tbody>
             {loop.alerts.map((a, i) => (
               <tr key={i}>
-                <td className="rule-name">{a.rule}</td>
-                <td>{a.title}</td>
+                <td>
+                  {a.title}
+                  <div className="reason">Detection rule {a.rule}</div>
+                </td>
                 <td>
                   <span className={`badge ${SEV[a.severity] ?? "st-neutral"}`}>{a.severity}</span>
                 </td>
-                <td className="mono">{a.caller}</td>
+                <td title={a.caller}>{plain(a.caller)}</td>
                 <td className="mono">{a.event_time}</td>
               </tr>
             ))}

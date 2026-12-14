@@ -172,3 +172,28 @@ table.grid td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 820px) { .two { grid-template-columns: 1fr; } .masthead h1 { font-size: 2.6rem; } }
 ul.plain { margin: 0; padding-left: 18px; }
 ul.plain li + li { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- attack map */
+.attack-map { width: 100%; overflow-x: auto; background: var(--milk); }
+.attack-map svg { display: block; }
+.am-node rect { fill: var(--milk); stroke: var(--ink); stroke-width: 1.5; }
+.am-node.start rect { fill: var(--heavenly); stroke: none; }
+.am-node.goal rect { fill: var(--wine); stroke: none; }
+.am-node text { fill: var(--ink); font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
+.am-node text.kind { font-size: 10.5px; font-weight: 500; }
+.am-node.goal text { fill: var(--milk); }
+.am-edge path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.am-edge.free path { stroke-dasharray: 5 4; }
+.am-edge.sel path { stroke: var(--wine); stroke-width: 3; }
+.am-head { fill: var(--ink); }
+.am-head.sel { fill: var(--wine); }
+.am-node.dim, .am-edge.dim { opacity: 0.18; }
+.am-steps { margin: 6px 0 0; padding-left: 22px; color: var(--ink); }
+.am-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.86rem; color: var(--ink-2); }
+.am-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.am-legend .sw { width: 18px; height: 12px; border-radius: 2px; display: inline-block; }
+.am-legend .sw.start { background: var(--heavenly); }
+.am-legend .sw.mid { background: var(--milk); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.am-legend .sw.goal { background: var(--wine); }
+.am-legend .ln { width: 24px; border-top: 2px solid var(--ink); display: inline-block; }
+.am-legend .ln.free { border-top-style: dashed; }

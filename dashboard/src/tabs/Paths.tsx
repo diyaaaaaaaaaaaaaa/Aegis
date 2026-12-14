@@ -1,5 +1,7 @@
 import { Fragment, useState } from "react";
 import { Chain } from "../components/Chain";
+import { readable, readableRule } from "../components/names";
+import { metricWords, valueWords, vectorWords } from "../components/cvss";
 import { ImportanceBadge, ScoreBar, SsvcBadge, TierBadge } from "../components/Badges";
 import type { AttackPath, PathsDoc } from "../types";
 
@@ -22,10 +24,10 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
       <button className="head" aria-expanded={open} onClick={toggle}>
         <span className="rank">#{rank}</span>
         <span>
-          <span className="route">
-            {p.start.name}
+          <span className="route" title={`${p.start.name} → ${p.target.name}`}>
+            {readable(p.start)}
             <span className="sep">→</span>
-            {p.target.name}
+            {readable(p.target)}
           </span>
           <div className="meta">
             {START_KIND[p.start.start_kind] ?? p.start.start_kind} · {attacks.length} attack step
@@ -49,7 +51,7 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
                 <th>#</th>
                 <th>Step</th>
                 <th>CVSS-B</th>
-                <th>Vector (base → adjusted)</th>
+                <th>How it is attacked</th>
                 <th>Exploitability</th>
                 <th>Tier</th>
               </tr>
@@ -59,11 +61,11 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
                 <tr key={i}>
                   <td className="num">{i + 1}</td>
                   <td>
-                    <span className="rule-name">{s.type}</span>
+                    <b title={s.type}>{readableRule(s.type)}</b>
                     {!s.attack && <span className="reason"> · free hop</span>}
-                    <div className="reason">
-                      {s.from.name} → {s.to.name}
-                      {s.via ? ` (via ${s.via.label} ${s.via.name})` : ""}
+                    <div className="reason" title={`${s.from.name} → ${s.to.name}${s.via ? ` (via ${s.via.label} ${s.via.name})` : ""}`}>
+                      {readable(s.from)} → {readable(s.to)}
+                      {s.via ? ` (via ${s.via.label} ${readable(s.via)})` : ""}
                     </div>
                     {s.rule_reason && <div className="reason">{s.rule_reason}</div>}
                     {s.condition_keys && s.condition_keys.length > 0 && (
@@ -74,10 +76,12 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
                   <td>
                     {s.vector ? (
                       <>
-                        <div className="vec">{s.vector}</div>
+                        <div className="reason" title={s.vector}>
+                          {vectorWords(s.vector)}
+                        </div>
                         {(s.adjustments ?? []).map((a, j) => (
                           <div className="adj" key={j}>
-                            {a.metric} {a.from} → {a.to}: {a.reason}
+                            {metricWords(a.metric)}: {valueWords(a.metric, a.from)} → {valueWords(a.metric, a.to)}: {a.reason}
                           </div>
                         ))}
                       </>
@@ -103,13 +107,17 @@ function PathCard({ p, rank, open, toggle }: { p: AttackPath; rank: number; open
             ))}
           </dl>
           <p className="reason">
-            Decision table: {p.ssvc.table}. Path ID <span className="mono">{p.path_id}</span>
+            Decision table: {p.ssvc.table}.
+          </p>
+          <details className="reason">
+            <summary>Technical IDs</summary>
+            Path ID <span className="mono">{p.path_id}</span>
             {p.logical_path_id && (
               <>
                 , logical ID <span className="mono">{p.logical_path_id}</span>
               </>
             )}
-          </p>
+          </details>
         </div>
       )}
     </div>

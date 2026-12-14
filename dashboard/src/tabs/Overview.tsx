@@ -11,15 +11,6 @@ const STAGES = [
   { name: "Evidence", text: "Hash-chained, signed ledger of every decision" },
 ];
 
-const DONE = [
-  "Lab as code (OpenTofu)",
-  "Read-only discovery and snapshots",
-  "Policy evaluator, reachability and graph",
-  "Attack paths, CVSS v4 steps, SSVC ranking",
-  "OPA safety policy, evidence ledger, dry-run proof plans",
-  "Account access controls and key gate",
-];
-
 export function Overview({ data }: { data: Data }) {
   const { run, paths, plans, ledger } = data;
   const resources = Object.values(run.resources).reduce(
@@ -29,13 +20,6 @@ export function Overview({ data }: { data: Data }) {
   const services = Object.entries(run.services);
   const complete = services.filter(([, ok]) => ok).length;
   const loop = data.loop;
-  const done = [...DONE];
-  if (loop && loop.proofs.length > 0 && loop.proofs.every((p) => p.cleanup_verified)) {
-    done.push("Replica proofs with verified cleanup");
-  }
-  if (loop?.detection && loop.fixes.some((f) => f.stage === "verified-lab" && f.result.startsWith("path gone"))) {
-    done.push("Detection rules and a verified fix loop");
-  }
   const top = paths.paths.filter((p) => p.ssvc.decision === "act" || p.ssvc.decision === "attend").length;
 
   return (
@@ -121,21 +105,6 @@ export function Overview({ data }: { data: Data }) {
             ))}
           </dd>
         </dl>
-      </div>
-
-      <h2>Built so far</h2>
-      <div className="milestones">
-        {done.map((m, i) => (
-          <span className="milestone" key={m}>
-            <span className="n">{i + 1}</span>
-            <span>
-              <span className="tick" aria-hidden>
-                ✓{" "}
-              </span>
-              {m}
-            </span>
-          </span>
-        ))}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TierBadge } from "../components/Badges";
+import { plain, readable, readableAction, readableName, readableRule } from "../components/names";
 import type { LoopDoc, PathsDoc } from "../types";
 
 function Yes({ ok, yes, no, danger }: { ok: boolean; yes: string; no: string; danger?: boolean }) {
@@ -65,12 +66,12 @@ export function Proofs({ loop, paths }: { loop: LoopDoc; paths: PathsDoc }) {
               <span className="rank">#{path?.rank_importance ?? "–"}</span>
               <span>
                 <span className="route">
-                  {p.actor}
+                  {readableName(p.actor)}
                   <span className="sep">→</span>
-                  {path?.target.name ?? p.rule}
+                  {path ? readable(path.target) : readableRule(p.rule)}
                 </span>
                 <div className="meta">
-                  <span className="rule-name">{p.rule}</span> · {p.steps.length} step{p.steps.length === 1 ? "" : "s"}
+                  <b title={p.rule}>{readableRule(p.rule)}</b> · {p.steps.length} step{p.steps.length === 1 ? "" : "s"}
                   {unchecked > 0 && ` · ${unchecked} not permission-checked by the replica`}
                 </div>
               </span>
@@ -94,15 +95,15 @@ export function Proofs({ loop, paths }: { loop: LoopDoc; paths: PathsDoc }) {
                   <tbody>
                     {p.steps.map((s, i) => (
                       <tr key={i}>
-                        <td className="rule-name">{s.operation}</td>
+                        <td title={s.operation}>{readableAction(s.operation)}</td>
                         <td>{s.outcome}</td>
                         <td>{s.checked ? "yes" : "no"}</td>
-                        <td className="reason">{s.detail}</td>
+                        <td className="reason">{plain(s.detail)}</td>
                       </tr>
                     ))}
                     {p.cleanup.map((s, i) => (
                       <tr key={`c${i}`}>
-                        <td className="rule-name">{s.operation}</td>
+                        <td title={s.operation}>{readableAction(s.operation)}</td>
                         <td>cleanup: {s.outcome}</td>
                         <td>—</td>
                         <td className="reason">undo</td>

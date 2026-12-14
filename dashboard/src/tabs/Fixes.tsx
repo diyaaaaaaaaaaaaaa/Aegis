@@ -1,3 +1,4 @@
+import { plain, readable, readableFix } from "../components/names";
 import type { LoopDoc, PathsDoc } from "../types";
 
 const STAGE: Record<string, string> = {
@@ -58,18 +59,18 @@ export function Fixes({ loop, paths }: { loop: LoopDoc; paths: PathsDoc }) {
                   <td className="mono">{f.time}</td>
                   <td>{STAGE[f.stage] ?? f.stage}</td>
                   <td>{f.env}</td>
-                  <td className="rule-name">{f.fix_ids.join(", ") || "—"}</td>
-                  <td>{p ? `#${p.rank_importance} ${p.start.name} → ${p.target.name}` : "—"}</td>
+                  <td title={f.fix_ids.join(", ")}>{f.fix_ids.map(readableFix).join(", ") || "—"}</td>
+                  <td>{p ? `#${p.rank_importance} ${readable(p.start)} → ${readable(p.target)}` : "—"}</td>
                   <td>
                     {verified ? (
                       <span className={`badge ${passed(f.result) ? "st-allowed" : "st-denied"}`}>
                         <span className="icon" aria-hidden>
                           {passed(f.result) ? "✓" : "✕"}
                         </span>
-                        {f.result}
+                        {plain(f.result)}
                       </span>
                     ) : (
-                      <span className="reason">{f.result}</span>
+                      <span className="reason">{plain(f.result)}</span>
                     )}
                   </td>
                 </tr>

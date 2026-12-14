@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fmtTime, loadData } from "./data";
 import { Evidence } from "./tabs/Evidence";
+import { AttackMap } from "./components/AttackMap";
 import { Detection } from "./tabs/Detection";
 import { Exposures } from "./tabs/Exposures";
 import { Fixes } from "./tabs/Fixes";
@@ -11,7 +12,7 @@ import { DETAILS_URL, PROVENANCE } from "./provenance";
 import { Safety } from "./tabs/Safety";
 import type { Data } from "./types";
 
-const BASE_TABS = ["Overview", "Attack paths", "Exposures", "Safety"] as const;
+const BASE_TABS = ["Overview", "Attack paths", "Attack map", "Exposures", "Safety"] as const;
 const LOOP_TABS = ["Proofs", "Detection", "Fixes"] as const;
 type Tab = (typeof BASE_TABS)[number] | (typeof LOOP_TABS)[number] | "Evidence";
 
@@ -66,6 +67,7 @@ export function App() {
         <main role="tabpanel" aria-label={tab}>
           {tab === "Overview" && <Overview data={data} />}
           {tab === "Attack paths" && <Paths doc={data.paths} />}
+          {tab === "Attack map" && <AttackMap paths={data.paths.paths} />}
           {tab === "Exposures" && <Exposures doc={data.paths} />}
           {tab === "Safety" && <Safety plans={data.plans} paths={data.paths} />}
           {tab === "Evidence" && <Evidence ledger={data.ledger} />}

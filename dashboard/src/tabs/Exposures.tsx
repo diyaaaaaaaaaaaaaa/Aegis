@@ -1,4 +1,5 @@
 import { ScoreBar } from "../components/Badges";
+import { readable } from "../components/names";
 import type { PathsDoc } from "../types";
 
 function ports(p: { from: number | null; to: number | null; protocol: string }[]) {
@@ -32,7 +33,7 @@ export function Exposures({ doc }: { doc: PathsDoc }) {
             <dl className="kv" style={{ marginTop: 16 }}>
               <dt>Route</dt>
               <dd>
-                {x.from.name} → {x.to.label} {x.to.name}
+                {readable(x.from)} → {x.to.label} {readable(x.to)}
               </dd>
               <dt>Ports</dt>
               <dd>{ports(x.ports)}</dd>

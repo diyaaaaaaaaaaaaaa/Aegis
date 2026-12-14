@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AllowBadge } from "../components/Badges";
+import { plain, readable, readableAction, readableName } from "../components/names";
 import type { PathsDoc, PlansDoc } from "../types";
 
 const RULES = [
@@ -74,14 +75,14 @@ export function Safety({ plans, paths }: { plans: PlansDoc; paths: PathsDoc }) {
               <span className="rank">#{p?.rank_importance ?? "–"}</span>
               <span>
                 <span className="route">
-                  {p ? p.start.name : pl.start}
+                  {p ? readable(p.start) : readableName(pl.start)}
                   <span className="sep">→</span>
-                  {p ? p.target.name : pl.target}
+                  {p ? readable(p.target) : readableName(pl.target)}
                 </span>
                 <div className="meta">
                   {pl.actions.filter((a) => a.purpose === "prove").length} proof actions,{" "}
                   {pl.actions.filter((a) => a.purpose === "cleanup").length} cleanup actions
-                  {pl.reasons.length > 0 && <> · {pl.reasons.join("; ")}</>}
+                  {pl.reasons.length > 0 && <> · {plain(pl.reasons.join("; "))}</>}
                 </div>
               </span>
               <span className="badges">
@@ -104,14 +105,18 @@ export function Safety({ plans, paths }: { plans: PlansDoc; paths: PathsDoc }) {
                     {pl.actions.map((a) => (
                       <tr key={a.id}>
                         <td>{a.purpose}</td>
-                        <td className="mono">{a.operation}</td>
-                        <td className="reason">{a.as ?? "—"}</td>
-                        <td className="vec">{a.resources.length ? a.resources.join(", ") : "—"}</td>
+                        <td title={a.operation}>{readableAction(a.operation)}</td>
+                        <td className="reason" title={a.as ?? undefined}>
+                          {a.as ? plain(a.as) : "—"}
+                        </td>
+                        <td className="reason" title={a.resources.join(", ")}>
+                          {a.resources.length ? a.resources.map(plain).join(", ") : "—"}
+                        </td>
                         <td>
                           <AllowBadge allow={a.allow} />
                           {a.reasons.map((r, i) => (
                             <div className="adj" key={i}>
-                              {r}
+                              {plain(r)}
                             </div>
                           ))}
                         </td>
